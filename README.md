@@ -1,0 +1,59 @@
+# Les Gribouilleurs
+
+Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes sont **les dessins des enfants**, découpés comme des figurines en carton.
+
+## Jouer
+
+- Ouvrir `index.html` dans **Chrome** : ça marche hors ligne, Three.js est inclus dans `lib/`.
+- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois.
+- Pas de compilation, pas de serveur : c'est du HTML/JS simple.
+
+## Commandes
+
+| Action | Manette | Clavier / souris |
+|---|---|---|
+| Avancer, reculer, tourner | stick | ZQSD ou flèches (souris pour tourner après un clic sur le jeu) |
+| Sauter, voler en jetpack (maintenu) | A | Espace |
+| Tirer | Z / gâchette | F ou clic gauche |
+| Changer d'arme | R | Tab, clic droit ou molette |
+| Recharger | B | R |
+| Ramasser, monter / descendre d'un véhicule | bouton C | E |
+| Demi-tour | L | X |
+| Pause | Start | P ou Échap |
+| Couper les bruits d'ambiance | — | M |
+
+Dans les menus, le stick déplace le cadre bleu et A valide.
+
+## Ce qu'il y a dedans
+
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (manette en haut, clavier + souris en bas).
+- **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
+- **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand).
+- **Véhicules** : chars d'assaut et 4x4. Les méchants peuvent les voler : 3 touches pour les faire descendre.
+- **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
+- **Règle à deux** : tirer sur son copain le rapetisse, toucher des méchants fait grandir (jusqu'à 5 fois), pendant 5 secondes.
+
+## Ajouter un dessin
+
+- **Pour essayer** : menu **Atelier des dessins** dans le jeu. Le dessin reste dans le navigateur de cet ordinateur.
+- **Pour de bon** :
+  1. Mettre la photo dans `dessins/originaux/`.
+  2. Ajouter l'image découpée (WebP en base64) comme nouvelle ligne de `js/dessins.js`.
+  3. Déclarer le personnage dans la liste `const DEF=[` de `js/jeu.js`.
+
+## Organisation des fichiers
+
+```
+index.html              page du jeu
+css/style.css           apparence des menus et de l'affichage
+js/jeu.js               tout le jeu : moteur, mondes, armes, méchants, véhicules
+js/dessins.js           les dessins découpés, une ligne par dessin
+lib/three.min.js        Three.js r128 (licence MIT, voir lib/THREE-LICENSE.txt)
+dessins/originaux/      photos d'origine des dessins des enfants
+dessins/decoupes/       les mêmes dessins découpés, en fichiers WebP
+```
+
+## À savoir
+
+- Les dessins des enfants sont dans le dépôt : gardez-le **privé** si vous ne voulez pas les publier.
+- `js/jeu.js` contient quelques raccourcis de test (`window.__grib`, `window.__gribTP`…). Ils ne gênent pas le jeu.
