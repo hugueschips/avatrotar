@@ -86,12 +86,12 @@ function drawRobot(g){
  g.lineWidth=7;g.beginPath();g.moveTo(98,116);g.lineTo(108,106);g.lineTo(118,116);g.lineTo(128,106);g.lineTo(138,116);g.lineTo(148,106);g.lineTo(158,116);g.stroke();
  g.lineWidth=9;g.beginPath();g.moveTo(92,58);g.lineTo(118,66);g.moveTo(164,58);g.lineTo(138,66);g.stroke();
 }
-const DEF=[{id:'k5',name:'Tinchibald',role:'hero',src:KID.h2,back:true},{id:'k1',name:'Le Héros',role:'hero',src:KID.hero},{id:'k2',name:'Le Méchant Piquant',role:'villain',src:KID.villain},{id:'k3',name:'Dents-de-Scie',role:'villain',src:KID.v3},{id:'k4',name:'Grand Zigoto',role:'villain',src:KID.v4},{id:'k6',name:'Carrétoman',role:'villain',src:KID.v5},{id:'k7',name:'Tête de pois',role:'villain',src:KID.v6},{id:'k8',name:'Crayontoman',role:'villain',src:KID.v7},{id:'k9',name:'Superman-labar',role:'villain',src:KID.v8,gum:true},{id:'k10',name:'Zigotoman',role:'hero',src:KID.h3},{id:'d1',name:'Capitaine Crayon',role:'hero',draw:drawCaptain},{id:'d2',name:'Lulu Fusée',role:'hero',draw:drawLulu},];
+const DEF=[{id:'k5',name:'Tinchibald',role:'hero',src:KID.h2,back:true},{id:'k1',name:'Le Héros',role:'hero',src:KID.hero},{id:'k2',name:'Le Méchant Piquant',role:'villain',src:KID.villain},{id:'k3',name:'Dents-de-Scie',role:'villain',src:KID.v3},{id:'k4',name:'Grand Zigoto',role:'villain',src:KID.v4},{id:'k6',name:'Carrétoman',role:'villain',src:KID.v5},{id:'k7',name:'Tête de pois',role:'villain',src:KID.v6},{id:'k8',name:'Crayontoman',role:'villain',src:KID.v7},{id:'k9',name:'Superman-labar',role:'villain',src:KID.v8,gum:true},{id:'k11',name:'Nulos',role:'villain',src:KID.v9,side:KID.v9s,roll:true},{id:'k10',name:'Zigotoman',role:'hero',src:KID.h3},{id:'d1',name:'Capitaine Crayon',role:'hero',draw:drawCaptain},{id:'d2',name:'Lulu Fusée',role:'hero',draw:drawLulu},];
 let chars=[];
 const wImg={};
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=mk(im.width,im.height);c.getContext('2d').drawImage(im,0,0);res(c)};im.onerror=()=>res(null);im.src=src})}
 function loadChars(){
- const defs=DEF.map(d=>{if(d.src)return loadImg(d.src).then(c=>c&&{id:d.id,name:d.name,role:d.role,back:!!d.back,gum:!!d.gum,canvas:c,url:d.src,custom:false,kid:true});const c=mk(256,400);d.draw(c.getContext('2d'));return Promise.resolve({id:d.id,name:d.name,role:d.role,canvas:c,url:c.toDataURL(),custom:false})});
+ const defs=DEF.map(d=>{if(d.src)return Promise.all([loadImg(d.src),d.side?loadImg(d.side):null]).then(([c,sc])=>c&&{id:d.id,name:d.name,role:d.role,back:!!d.back,gum:!!d.gum,roll:!!d.roll,sideCanvas:sc||null,canvas:c,url:d.src,custom:false,kid:true});const c=mk(256,400);d.draw(c.getContext('2d'));return Promise.resolve({id:d.id,name:d.name,role:d.role,canvas:c,url:c.toDataURL(),custom:false})});
  const saved=store.get('grib.chars',[]).map(s2=>loadImg(s2.url).then(c=>c&&{id:s2.id,name:s2.name,role:s2.role,url:s2.url,canvas:c,custom:true}));
  const weps=Promise.all([loadImg(KID.prout),loadImg(KID.sabre)]).then(([a,b])=>{wImg.prout=a;wImg.sabre=b});
  return Promise.all([Promise.all(defs),Promise.all(saved),weps]).then(([a,b])=>{chars=a.concat(b).filter(Boolean)});
@@ -307,12 +307,19 @@ function figData(ch){const key=ch.id;if(figCache.has(key))return figCache.get(ke
  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.5});
  const v={tex,tex2,stex,geo,W,H,dm};figCache.set(key,v);return v}
 function buildFigure(ch,H){
- const f=figData(ch),group=new THREE.Group(),pivot=new THREE.Group(),holder=new THREE.Group();group.add(pivot);pivot.add(holder);holder.scale.set(H,H,1);
+ const f=figData(ch),group=new THREE.Group(),pivot=new THREE.Group(),body=new THREE.Group(),holder=new THREE.Group();group.add(pivot);pivot.add(body);body.add(holder);holder.scale.set(H,H,1);
  const lit=t=>new THREE.MeshStandardMaterial({map:t,alphaTest:.5,roughness:.9,emissive:'#595959',emissiveMap:t}),fm=lit(f.tex),bm=lit(f.tex2),sm=new THREE.MeshStandardMaterial({map:f.stex,alphaTest:.5,roughness:1,side:THREE.DoubleSide});
  const front=new THREE.Mesh(f.geo,fm);front.position.z=THICK/2;front.castShadow=true;front.customDepthMaterial=f.dm;
  const back=new THREE.Mesh(f.geo,bm);back.rotation.y=Math.PI;back.position.z=-THICK/2;holder.add(front,back);
  for(let i=1;i<LAYERS;i++){const m=new THREE.Mesh(f.geo,sm);m.position.z=-THICK/2+THICK*i/LAYERS;holder.add(m)}
- scene.add(group);return{group,pivot,mats:[fm,bm,sm],tm:[fm,bm],W:f.W*H,H}}
+ const mats=[fm,bm,sm],tm=[fm,bm];
+ // vue de côté (dessin de profil) : une 2e planche de carton, croisée à angle droit
+ if(ch.sideCanvas){const f2=figData({id:ch.id+'#cote',canvas:ch.sideCanvas,role:ch.role}),h2=new THREE.Group();h2.rotation.y=Math.PI/2;h2.scale.set(H,H,1);body.add(h2);
+  const fm2=lit(f2.tex),bm2=lit(f2.tex2),sm2=new THREE.MeshStandardMaterial({map:f2.stex,alphaTest:.5,roughness:1,side:THREE.DoubleSide});
+  const a=new THREE.Mesh(f2.geo,fm2);a.position.z=THICK/2;a.castShadow=true;a.customDepthMaterial=f2.dm;const bk=new THREE.Mesh(f2.geo,bm2);bk.rotation.y=Math.PI;bk.position.z=-THICK/2;h2.add(a,bk);
+  for(let i=1;i<LAYERS;i++){const m=new THREE.Mesh(f2.geo,sm2);m.position.z=-THICK/2+THICK*i/LAYERS;h2.add(m)}
+  mats.push(fm2,bm2,sm2);tm.push(fm2,bm2)}
+ scene.add(group);return{group,pivot,body,mats,tm,W:f.W*H,H}}
 function disposeFigure(F){scene.remove(F.group);for(const m of F.mats)m.dispose()}
 function flashFig(F,v){const b=.35+v*.65;for(const m of F.tm)m.emissive.setRGB(b,b,b)}
 
@@ -481,17 +488,38 @@ function startGame(){
 }
 function reviveBox(b){if(!b.dead)return;for(const Q of players){const p=Q.pos;if(p.x>b.min.x-.6&&p.x<b.max.x+.6&&p.z>b.min.z-.6&&p.z<b.max.z+.6)return}b.dead=false;b.hp=b.type==='crate'?3:1;b.mesh.visible=true}
 function nextWave(){wave++;banner('Vague '+wave);const D=DIFF[diff];spawnQ=Math.min(12,D.count+wave);for(const b of startCrates)reviveBox(b);if(wave>1)dropItem('heart',{x:rnd(-4,4),y:1.2,z:rnd(-4,4)})}
-function spawnBot(){
- const vs=villains();if(!vs.length)return;const mine=vs.filter(c=>c.kid||c.custom);const ch=pickOne(mine.length&&Math.random()<.75?mine:vs);const opts=spawnPts.filter(([x,z])=>players.every(Q=>Math.hypot(x-Q.pos.x,z-Q.pos.z)>16));const [x,z]=pickOne(opts.length?opts:spawnPts);
+function spawnBot(force){
+ const vs=villains();if(!vs.length)return;const mine=vs.filter(c=>c.kid||c.custom);const ch=force||pickOne(mine.length&&Math.random()<.75?mine:vs);const opts=spawnPts.filter(([x,z])=>players.every(Q=>Math.hypot(x-Q.pos.x,z-Q.pos.z)>16));const [x,z]=pickOne(opts.length?opts:spawnPts);
  const F=buildFigure(ch,rnd(1.6,1.95));const D=DIFF[diff];const hp=D.botHp+Math.floor((wave-1)/2)*.8;
  const bar=new THREE.Group(),bg=new THREE.Sprite(new THREE.SpriteMaterial({color:'#1d2340',depthTest:false})),fg=new THREE.Sprite(new THREE.SpriteMaterial({color:'#ff4d6d',depthTest:false}));bg.scale.set(1,.12,1);fg.scale.set(1,.12,1);bar.add(bg,fg);bg.renderOrder=5;fg.renderOrder=6;scene.add(bar);
  const b={ch,tanker:Math.random()<(tanks.some(t=>t.kind==='jeep')?.55:.45),tank:null,goTank:null,gas:0,pref:rnd(3.5,8.5),F,bar,fg,pos:new THREE.Vector3(x,0,z),vy:0,yaw:0,hp,maxHp:hp,shootT:rnd(1.5,3)*D.rate,strafe:pickOne([-1,1]),strafeT:rnd(1,3),wander:null,flash:0,walk:rnd(0,6),warn:0,spd:rnd(2.6,3.4)+wave*.08};
  burst(new THREE.Vector3(x,1,z),25,null,5);bots.push(b)}
 function killBot(b,silent,cut){if(b.dead)return;if(b.tank){b.tank.bot=null;b.tank=null}if(b.goTank){b.goTank.res=null;b.goTank=null}if(cut&&!silent)sliceFX(b);disposeFigure(b.F);scene.remove(b.bar);b.bar.traverse(o=>{if(o.isSprite)o.material.dispose()});b.dead=true;if(!silent){if(cut)SFX.slice();else SFX.pop();burst(b.pos.clone().setY(b.pos.y+1),cut?25:60,null,8);score+=100;const r=Math.random();if(r<.35)dropItem('ammo',b.pos);else if(r<.5)dropItem('heart',b.pos)}}
-function damageBot(b,d,cut){if(b.dead||b.tank)return;if(curShooter)grow(curShooter,Math.min(.15,d*.1));b.hp-=d;b.flash=.12;SFX.hit();if(b.hp<=0)killBot(b,false,cut)}
+function damageBot(b,d,cut){if(b.dead||b.tank)return;if(b.ch.roll){rollBot(b);return}if(curShooter)grow(curShooter,Math.min(.15,d*.1));b.hp-=d;b.flash=.12;SFX.hit();if(b.hp<=0)killBot(b,false,cut)}
+/* Nulos : quand on lui tire dessus, il se met en boule et roule ; au premier obstacle, il explose */
+let boomC=null;
+function rollBot(b){const R=b.roll;
+ if(R&&boomC){if(!R.fuse){R.fuse=true;setTimeout(()=>{if(!b.dead&&b.roll)nulosBoom(b)},140)}return}
+ let fx,fz;if(boomC){fx=b.pos.x-boomC.x;fz=b.pos.z-boomC.z}else{const S=curShooter||nearestPlayer(b.pos);fx=b.pos.x-S.pos.x;fz=b.pos.z-S.pos.z}
+ let dd=Math.hypot(fx,fz);if(dd<.05){fx=Math.sin(b.yaw);fz=Math.cos(b.yaw);dd=1}b.flash=.12;SFX.hit();
+ if(R){R.vx=fx/dd*R.sp;R.vz=fz/dd*R.sp;return}
+ b.roll={vx:fx/dd*11,vz:fz/dd*11,sp:11,t:0,thump:0};if(b.goTank){b.goTank.res=null;b.goTank=null}b.warn=0;
+ const c=b.F.H*.31;b.F.body.scale.y=.62;b.F.body.position.y=-c;b.F.pivot.position.y=c;b.F.pivot.scale.set(1,1,1);b.F.pivot.rotation.set(0,0,0);beep(300,900,.35,'triangle',.07)}
+function rollStep(b,dt){const R=b.roll;R.t+=dt;const ox=b.pos.x+R.vx*dt,oz=b.pos.z+R.vz*dt;b.pos.x=ox;b.pos.z=oz;collideCircle(b.pos,.5,1.1);
+ let hit=Math.hypot(b.pos.x-ox,b.pos.z-oz)>.01||Math.abs(b.pos.x)>ARENA-.7||Math.abs(b.pos.z)>ARENA-.7||R.t>8;
+ if(!hit)for(const o of bots){if(o===b||o.dead)continue;if(Math.hypot(o.pos.x-b.pos.x,o.pos.z-b.pos.z)<(o.tank?2:1.1)&&Math.abs(o.pos.y-b.pos.y)<2.5){hit=true;break}}
+ if(!hit)for(const Q of players){if(Q.ko>0)continue;if(Math.hypot(Q.pos.x-b.pos.x,Q.pos.z-b.pos.z)<(Q.tank?2.2:1)&&Math.abs(Q.pos.y-b.pos.y)<2){hit=true;break}}
+ b.vy-=25*dt;b.pos.y+=b.vy*dt;const g=groundAt(b.pos.x,b.pos.z,.45,b.pos.y);if(b.pos.y<=g.h){b.pos.y=g.h;b.vy=0}
+ if(hit){nulosBoom(b);return}
+ b.yaw=Math.atan2(R.vx,R.vz);b.F.pivot.rotation.x+=R.sp/(b.F.H*.31)*dt;
+ R.thump-=dt;if(R.thump<=0){R.thump=.28;beep(120,70,.08,'sine',.05);if(curWorld==='snow')burst(new THREE.Vector3(b.pos.x,.2,b.pos.z),3,pSnow,2.5,.7)}
+ b.F.group.position.copy(b.pos);b.F.group.rotation.y=b.yaw;b.flash-=dt;flashFig(b.F,b.flash>0?.9:0);b.bar.position.set(b.pos.x,b.pos.y+b.F.H*.62+.4,b.pos.z)}
+function nulosBoom(b){if(b.dead)return;const c=new THREE.Vector3(b.pos.x,b.pos.y+.7,b.pos.z);b.roll=null;killBot(b,false);bigBoom();setTimeout(()=>fart(.3),120);
+ const sv=curShooter;curShooter=null;explode(c,4.5,6,{n:90,shake:.9});curShooter=sv;
+ for(const Q of players){if(Q.ko>0)continue;if(Q.pos.distanceTo(c)<3.4){if(Q.tank)hurtTank(Q.tank);else hurtPlayer(Q)}}}
 function damageBox(b,d){if(b.dead||!b.hp)return;b.hp-=d;b.flash=.1;if(b.hp<=0){b.dead=true;b.mesh.visible=false;const c=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);
  if(b.type==='barrel'){SFX.boom();explode(c,4,4,true)}else{SFX.crate();burst(c,24,pBrown,6,1.6);score+=10;const r=Math.random();if(r<.4)dropItem('ammo',{x:c.x,y:b.min.y,z:c.z});else if(r<.55)dropItem('heart',{x:c.x,y:b.min.y,z:c.z})}}}
-function explode(c,r,d,o){o=typeof o==='object'?o:{};if(curShooter&&players.length>1)for(const Q of players){if(Q!==curShooter&&Q.ko<=0&&Q.pos.distanceTo(c)<r)shrink(Q)}boomFX(c,r,o.n,o.col);shake=Math.max(shake,o.shake==null?.35:o.shake);for(const b of bots){const dd=b.pos.distanceTo(c);if(dd<r+.4)damageBot(b,d*(1-dd/(r+.6)))}for(const b of boxes){if(b.dead||!b.hp)continue;const bc=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);if(bc.distanceTo(c)<r*.8)setTimeout(()=>damageBox(b,5),80)}}
+function explode(c,r,d,o){o=typeof o==='object'?o:{};if(curShooter&&players.length>1)for(const Q of players){if(Q!==curShooter&&Q.ko<=0&&Q.pos.distanceTo(c)<r)shrink(Q)}boomFX(c,r,o.n,o.col);shake=Math.max(shake,o.shake==null?.35:o.shake);boomC=c;for(const b of bots){const dd=b.pos.distanceTo(c);if(dd<r+.4)damageBot(b,d*(1-dd/(r+.6)))}boomC=null;for(const b of boxes){if(b.dead||!b.hp)continue;const bc=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);if(bc.distanceTo(c)<r*.8)setTimeout(()=>damageBox(b,5),80)}}
 
 const laserGeo=new THREE.CylinderGeometry(.03,.03,1.3,6).rotateX(Math.PI/2),laserMat=new THREE.MeshBasicMaterial({color:'#ff4a3a'}),pLaser=new THREE.MeshBasicMaterial({color:'#ff6a50',side:THREE.DoubleSide}),pBrass=new THREE.MeshBasicMaterial({color:'#c9a227',side:THREE.DoubleSide});
 function laserPew(){beep(2300,420,.09,'square',.028);beep(1150,260,.1,'sawtooth',.018)}
@@ -822,7 +850,7 @@ function updateSnowFx(dt){if(curWorld!=='snow'||!W3.flakes)return;const f=W3.fla
 function kickerAt(t){if(curWorld!=='snow')return false;for(const k of W3.kickers){const dx=t.pos.x-k.x,dz=t.pos.z-k.z,c=Math.cos(k.ry),s=Math.sin(k.ry),lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<1.9&&Math.abs(lz)<2.4)return true}return false}
 
 buildSnow();
-window.__veh=()=>tanks.map(t=>[t.kind,+t.pos.x.toFixed(1),+t.pos.y.toFixed(1),+t.pos.z.toFixed(1),!!t.driver,!!t.bot,t.hp]);window.__vehTP=(x,z,yaw)=>{const t=player&&player.tank;if(t){t.pos.x=x;t.pos.z=z;if(yaw!=null)t.yaw=yaw;t.vx=t.vz=0}};window.__para=()=>players.map(P=>[!!P.para,+P.pos.y.toFixed(1)]);window.__boardHeli=()=>{const b=bots.find(b=>!b.dead&&!b.tank),t=tanks.find(t=>t.kind==='heli'&&!t.bot&&!t.driver);if(b&&t){if(b.goTank){b.goTank.res=null;b.goTank=null}b.pos.copy(t.pos);boardTank(b,t)}};
+window.__veh=()=>tanks.map(t=>[t.kind,+t.pos.x.toFixed(1),+t.pos.y.toFixed(1),+t.pos.z.toFixed(1),!!t.driver,!!t.bot,t.hp]);window.__vehTP=(x,z,yaw)=>{const t=player&&player.tank;if(t){t.pos.x=x;t.pos.z=z;if(yaw!=null)t.yaw=yaw;t.vx=t.vz=0}};window.__para=()=>players.map(P=>[!!P.para,+P.pos.y.toFixed(1)]);window.__spawn=n=>{const ch=chars.find(c=>c.name===n);if(ch)spawnBot(ch)};window.__nulos=()=>bots.filter(b=>!b.dead&&b.ch.roll).map(b=>[+b.pos.x.toFixed(1),+b.pos.z.toFixed(1),!!b.roll]);window.__boardHeli=()=>{const b=bots.find(b=>!b.dead&&!b.tank),t=tanks.find(t=>t.kind==='heli'&&!t.bot&&!t.driver);if(b&&t){if(b.goTank){b.goTank.res=null;b.goTank=null}b.pos.copy(t.pos);boardTank(b,t)}};
 const W_CFG={jungle:{sky:'#a9bba3',fog:'#93a88d',fn:22,ff:85,hemi:['#d8ead0','#3a4526',.85],sun:['#ffe7b5',1.15]},snow:{sky:'#cfdce8',fog:'#dfe8f0',fn:35,ff:140,hemi:['#ffffff','#9fb4c8',1.0],sun:['#fff6ea',1.3]},desert:{sky:'#bcd3e6',fog:'#e3cfa3',fn:45,ff:150,hemi:['#fff4de','#b08850',.95],sun:['#fff0d0',1.45]}};
 let curWorld=store.get('grib.world','jungle'),muted=false;
 function setWorld(n){curWorld=n==='desert'||n==='snow'?n:'jungle';const W=curWorld==='desert'?W2:curWorld==='snow'?W3:W1,C=W_CFG[curWorld];W1.group.visible=W===W1;W2.group.visible=W===W2;W3.group.visible=W===W3;boxes=W.boxes;tanks=W.tanks;startCrates=W.startCrates;spotDefs=W.spots;spawnPts=W.spawns;P0=W.start;ARENA=W.arena;
@@ -908,6 +936,7 @@ function globalUpdate(dt){const D=DIFF[diff];
 function animFig(F,w,amt,sq,onG){F.pivot.rotation.z=Math.sin(w)*.13*amt;F.pivot.position.y=Math.abs(Math.sin(w))*.14*amt;const s=sq>0?1-Math.sin(sq/.3*Math.PI)*.18:1;F.pivot.scale.set(2-s,s,1)}
 function updateBot(b,dt,D){
  if(b.tank){(b.tank.kind==='heli'?botDriveHeli:b.tank.kind==='tank'?botDriveTank:botDriveJeep)(b,dt,D);return}
+ if(b.roll){rollStep(b,dt);return}
  if(b.tanker&&!b.goTank&&wave>=1&&!((b.goCool=(b.goCool||0)-dt)>0)){let best=null,bd=26;for(const t of tanks){if(t.driver||t.bot||t.hp<=0||(t.res&&t.res!==b&&!t.res.dead))continue;const d=Math.hypot(t.pos.x-b.pos.x,t.pos.z-b.pos.z);if(d<bd){bd=d;best=t}}if(best){b.goTank=best;best.res=b;b.goD=1e9;b.goT=0;b.goFail=0}}
  const P=nearestPlayer(b.pos),dx=P.pos.x-b.pos.x,dz=P.pos.z-b.pos.z,dist=Math.hypot(dx,dz);let mx=0,mz=0,moving=false;
  if(dist<32){const ty=Math.atan2(dx,dz);let dy=ty-b.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.yaw+=dy*Math.min(1,dt*5);

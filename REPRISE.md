@@ -3,7 +3,7 @@
 Ce fichier sert à reprendre le projet ailleurs : sur un autre compte Claude, un autre ordinateur, ou avec un autre développeur.
 Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout seul quand on change de compte.
 
-*État au 4 décembre 2026 : trois mondes (jungle, désert, banquise), 1 ou 2 joueurs.*
+*État au 4 décembre 2026 : trois mondes (jungle, désert, banquise), 1 ou 2 joueurs, 9 méchants dessinés.*
 
 ---
 
@@ -66,6 +66,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 | Tête de pois | méchant | `v6` | tete-de-pois |
 | Crayontoman | méchant | `v7` | crayontoman |
 | Superman-labar (tire du chewing-gum qui colle aux cheveux et ralentit) | méchant | `v8` | superman-labar |
+| Nulos (vue de face **et** de côté ; touché, il se met en boule et roule, puis explose au premier obstacle) | méchant | `v9` + `v9s` | nulos |
 
 Il n'y a **que** les méchants dessinés par les enfants. Les méchants génériques ont été retirés à la demande.
 
@@ -123,7 +124,8 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
 - **Figurines en carton** :
   - `processPhoto(img, seuil)` : découpe d'une photo (fond retiré, couleurs ravivées) ;
   - `buildFigure` / `figData` : planches de carton face et dos, tranche, ombre ;
-  - liste des personnages : tableau `DEF` (id, nom, rôle, `src: KID.xxx`, `back` si dessiné de dos).
+  - liste des personnages : tableau `DEF` (id, nom, rôle, `src: KID.xxx`, `back` si dessiné de dos, `side: KID.xxx` pour une vue de profil, pouvoirs `gum` et `roll`) ;
+  - Nulos : `rollBot` (touché → il roule), `rollStep` (il roule), `nulosBoom` (il explose ; les autres Nulos pris dans l'explosion explosent à leur tour).
 - **Armes** : tableau `WD` (cadence, chargeur, dégâts, vitesse, gravité, explosion…).
 - **Décor** :
   - textures dessinées par le code (`ctex`, `texRep`) ;
@@ -160,6 +162,7 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `__vehTP` : téléporter le véhicule du joueur ;
   - `__ft()` : tous les méchants deviennent voleurs ;
   - `__boardHeli()` : un méchant monte dans un hélicoptère ;
+  - `__spawn('Nulos')` : faire apparaître un méchant précis ; `__nulos()` : où sont les Nulos et s'ils roulent ;
   - `__para()` : parachutes ;
   - `__bt()`, `__tk()`, `__py()` : méchants, véhicules, joueurs ;
   - `__gribProcess` : la découpe de photo.
@@ -182,8 +185,13 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
 1. Photographie le dessin à plat, bien éclairé, cadré serré.
 2. `python3 outils/decouper_dessin.py photo.jpg nom-du-perso` (regarde l'aperçu dans `outils/captures/`, et change `--seuil` si besoin).
 3. Ajoute la ligne affichée dans `js/dessins.js` avec une clé libre (`v9`, `h4`…).
-4. Ajoute le personnage dans la liste `DEF` de `js/jeu.js` : `{id:'k11',name:'Son nom',role:'villain',src:KID.v9}` (`role` : `hero` ou `villain` ; ajoute `back:true` s'il est dessiné de dos).
+4. Ajoute le personnage dans la liste `DEF` de `js/jeu.js` : `{id:'k12',name:'Son nom',role:'villain',src:KID.v10}` (`role` : `hero` ou `villain` ; ajoute `back:true` s'il est dessiné de dos).
+   Si l'enfant a aussi dessiné le personnage **de profil**, découpe ce 2e dessin et ajoute `side:KID.v10s` : le jeu croise les deux planches de carton (comme Nulos).
 5. Pour un pouvoir spécial (comme le chewing-gum de Superman-labar), il faut un peu de code : demander à Claude.
+
+**Photo difficile** (ombre de la main, deux personnages proches, feutre gris qui devient noir) : c'est ce qui est arrivé avec Nulos.
+La solution : isoler chaque personnage grâce à son contour noir, puis le découper sans changer ses couleurs, avec
+`python3 outils/isoler_dessin.py photo.jpg nom X Y` (X, Y : un point au milieu du personnage, en pixels de la photo).
 
 ---
 
@@ -196,6 +204,7 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
 | `python3 outils/tester.py` | lance chaque monde dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
 | `python3 outils/decouper_dessin.py photo.jpg nom` | découpe un dessin comme l'Atelier, et l'enregistre dans `dessins/` |
+| `python3 outils/isoler_dessin.py photo.jpg nom X Y` | pour les photos difficiles (ombre, plusieurs personnages, feutre gris) : isole le personnage par son contour et garde ses couleurs (il faut aussi `pip install numpy scipy`) |
 
 Pour utiliser le Chrome déjà installé sur le Mac au lieu de celui de Playwright :
 `export CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
