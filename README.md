@@ -28,10 +28,11 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 
 - **Modes** : 1 joueur, ou 2 joueurs en écran coupé (manette en haut, clavier + souris en bas).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
-- **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand).
-- **Véhicules** : chars d'assaut et 4x4. Les méchants peuvent les voler : 3 touches pour les faire descendre.
+- **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
+- **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
+- **Hélicoptère** : Saut = monter, Recharger = descendre, Ramasser = sauter en parachute.
 - **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
-- **Règle à deux** : tirer sur son copain le rapetisse, toucher des méchants fait grandir (jusqu'à 5 fois), pendant 5 secondes.
+- **Règle à deux** : tirer sur son copain le rapetisse pendant 5 secondes.
 
 ## Ajouter un dessin
 

@@ -22,6 +22,8 @@
 <div class="hud fuel"><i></i></div>
 <div class="hud wcard"><img class="wimg" src="" alt=""><div class="wname"></div><div class="wammo"></div><div class="rbar"><i></i></div><div class="winv"></div></div></div>
 <div id="divider"></div>
+<div id="curfew" hidden></div>
+<div id="countdown" hidden></div>
 <div id="chip">Pas de manette : allume-la et appuie sur un bouton</div>
 
 <section id="menu" class="screen">
@@ -40,9 +42,9 @@
    <button id="bRemap">Régler la manette</button>
   </div>
   <div class="row"><span>Difficulté</span><button class="chip" data-diff="facile">Facile</button><button class="chip" data-diff="normal">Normal</button><button class="chip" data-diff="invincible">Invincible</button></div>
-  <div class="row"><span>Monde</span><button class="chip" data-world="jungle">Jungle amazonienne</button><button class="chip" data-world="desert">Désert</button></div>
+  <div class="row"><span>Monde</span><button class="chip" data-world="jungle">Jungle amazonienne</button><button class="chip" data-world="desert">Désert</button><button class="chip" data-world="snow">Banquise</button></div>
   <div class="row"><span>Vague de départ</span><button class="chip" id="wMinus" aria-label="Moins">−</button><b id="wNum" style="min-width:2.2ch;text-align:center;font-size:22px">1</b><button class="chip" id="wPlus" aria-label="Plus">+</button><span id="wHint" style="opacity:.75;font-size:14px"></span></div>
-  <p class="hint">Manette : le stick déplace le cadre bleu, bouton Saut (A) pour valider, Start pour jouer tout de suite.<br>À 2 : joueur 1 en haut avec la manette, joueur 2 en bas avec clavier + souris (clic gauche tirer, clic droit ou molette changer d'arme, P pause). Tirer sur son copain le rapetisse, toucher des méchants fait grandir (jusqu'à 5 fois), pendant 5 secondes.<br>Clavier : ZQSD ou flèches, Espace sauter, F tirer, R recharger, E ramasser, Tab changer d'arme, X demi-tour, Échap pause, M couper les bruits de la jungle.</p>
+  <p class="hint">Manette : le stick déplace le cadre bleu, bouton Saut (A) pour valider, Start pour jouer tout de suite.<br>À 2 : joueur 1 en haut avec la manette, joueur 2 en bas avec clavier + souris (clic gauche tirer, clic droit ou molette changer d'arme, P pause). Tirer sur son copain le rapetisse pendant 5 secondes.<br>Clavier : ZQSD ou flèches, Espace sauter, F tirer, R recharger, E ramasser, Tab changer d'arme, X demi-tour, Échap pause, M couper les bruits de la jungle, V vue à la 1re personne (C haut sur la manette).</p>
  </div>
 </section>
 
@@ -88,6 +90,23 @@
   <h2>Pause</h2>
   <div class="keys" id="keysHelp"></div>
   <div class="row"><button id="bResume" class="primary">Reprendre</button><button id="bQuit">Menu</button></div>
+ </div>
+</section>
+
+<section id="turn" class="screen" hidden>
+ <div class="card turncard">
+  <div class="turnicon" aria-hidden="true">🎮</div>
+  <h2>Au tour de ton frère !</h2>
+  <p class="sub">Ça fait 5 minutes que tu joues. Laisse jouer ton frère, puis clique sur OK.</p>
+  <div class="row" style="justify-content:center"><button id="bTurnOk" class="primary">OK</button></div>
+ </div>
+</section>
+
+<section id="night" class="screen" hidden>
+ <div class="card turncard">
+  <div class="turnicon" aria-hidden="true">🌙</div>
+  <h2>Bonne nuit !</h2>
+  <p class="sub">Le jeu s'est éteint à 20 h. Il revient demain matin à 7 h.</p>
  </div>
 </section>
 

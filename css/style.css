@@ -82,3 +82,10 @@ body.playing .prompt:empty{display:none}
 .fuel{left:18px;top:88px;width:150px;height:12px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden}.fuel i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a2a,#ffd23f)}body.playing .fuel:not(.on){display:none}
 body:not(.duo) .fuel{top:56px}
 .padfocus{outline:4px solid #2d7ff9!important;outline-offset:3px}
+#curfew{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:5;background:#e5484d;color:#fff;font-weight:700;font-size:18px;padding:8px 18px;border-radius:20px;box-shadow:0 4px 0 #9b2226;pointer-events:none;white-space:nowrap}
+#countdown{position:fixed;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;font-size:min(42vw,40vh);font-weight:700;color:#ffd23f;-webkit-text-stroke:6px #1d2340;text-shadow:0 12px 0 #1d2340;font-family:Fredoka,system-ui,sans-serif}
+#countdown[hidden],#curfew[hidden]{display:none}
+#countdown.pop{animation:cdpop .9s ease-out}
+@keyframes cdpop{0%{transform:scale(1.5);opacity:0}20%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:.25}}
+.turncard{text-align:center}.turncard h2{font-size:clamp(34px,6vw,52px)}.turnicon{font-size:64px;line-height:1}
+#bTurnOk{min-width:180px;font-size:24px}
