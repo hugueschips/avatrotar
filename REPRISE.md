@@ -1,0 +1,241 @@
+# Avatrotar — note de reprise
+
+Ce fichier sert à reprendre le projet ailleurs : sur un autre compte Claude, un autre ordinateur, ou avec un autre développeur.
+Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout seul quand on change de compte.
+
+*État au 4 décembre 2026 : trois mondes (jungle, désert, banquise), 1 ou 2 joueurs.*
+
+---
+
+## 1. Changer de compte Claude en 5 étapes
+
+1. **Dézipper** l'archive. Le dossier `avatrotar/` est le dépôt git complet, avec tout son historique. Il est déjà relié à GitHub (`git@github.com:hugueschips/avatrotar.git`).
+2. **Envoyer le dernier ajout sur GitHub** (il ajoute les outils et cette note) : `cd avatrotar && git push`.
+   Ton ancien dossier `~/Workspace/Kids/avatrotar` peut ensuite faire `git pull`. Tu peux aussi le remplacer par celui-ci.
+3. **Dans le nouveau compte Claude** : crée un Projet « Avatrotar » et ajoute ce fichier `REPRISE.md` à ses connaissances.
+   Si tu veux que Claude lise le code sans dossier relié, ajoute aussi `js/jeu.js`.
+4. **Relie le code** : dans l'app Claude pour ordinateur, choisis « Ajouter un dossier » et prends le dossier `avatrotar`. Sinon, connecte GitHub dans les réglages du nouveau compte.
+5. **Recopie tes préférences** (Réglages → instructions pour Claude). Elles appartiennent au compte et ne suivent pas.
+   Puis colle le message de départ de la section 9.
+
+**Ce qui ne suit pas d'un compte à l'autre :**
+- l'historique des conversations ;
+- la mémoire de Claude ;
+- la page publiée sur claude.ai (pour en avoir une nouvelle, demande de publier `Les-Gribouilleurs.html`) ;
+- les réglages enregistrés dans le navigateur (voir section 7).
+
+---
+
+## 2. Le jeu en bref
+
+**« Les Gribouilleurs »** est un jeu de tir en 3D, à la troisième personne. Les personnages, les méchants et certaines armes sont **les dessins des enfants**, découpés et transformés en figurines de carton.
+Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluetooth **Retro Fighters Brawler64** (style N64) ou au clavier et à la souris.
+
+- **Jouer** : ouvrir `index.html` (dossier complet), ou `Les-Gribouilleurs.html` (un seul fichier qui marche hors ligne).
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé à l'horizontale (en haut la manette, en bas le clavier et la souris), en coopération.
+  Tirer sur son copain le fait rapetisser pendant 5 s. Tirer sur les méchants **ne fait plus grandir** : c'est retiré à la demande.
+- **Difficulté** : Facile, Normal, Invincible (aucun dégât, munitions illimitées).
+- **Mondes** :
+  - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars) ;
+  - désert, plus grand, avec des 4x4 pour les courses-poursuites ;
+  - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères.
+- **Vague de départ** au choix sur l'écran d'accueil.
+- **Véhicules** : char d'assaut, 4x4, motoneige, hélicoptère à missiles.
+  Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
+- **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
+- **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
+- **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
+  - toutes les 5 minutes, message « laisse jouer ton frère » avec un bouton OK ;
+  - le jeu s'éteint à 20 h et se rallume à 7 h ;
+  - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
+- **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
+- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre.
+
+### Personnages
+
+| Nom | Rôle | Clé dans `dessins.js` | Fichier |
+|---|---|---|---|
+| Le Héros | héros | `hero` | le-heros |
+| Tinchibald (dessiné de dos) | héros | `h2` | tinchibald |
+| Zigotoman | héros | `h3` | zigotoman |
+| Capitaine Crayon, Lulu Fusée | héros dessinés par le code (pas des enfants) | — | — |
+| Le Méchant Piquant | méchant | `villain` | le-mechant-piquant |
+| Dents-de-Scie | méchant | `v3` | dents-de-scie |
+| Grand Zigoto | méchant | `v4` | grand-zigoto |
+| Carrétoman | méchant | `v5` | carretoman |
+| Tête de pois | méchant | `v6` | tete-de-pois |
+| Crayontoman | méchant | `v7` | crayontoman |
+| Superman-labar (tire du chewing-gum qui colle aux cheveux et ralentit) | méchant | `v8` | superman-labar |
+
+Il n'y a **que** les méchants dessinés par les enfants. Les méchants génériques ont été retirés à la demande.
+
+### Armes (dessins des enfants en gras)
+
+**Pisto-prout** (asphyxie avec un nuage de gaz), **Sabre laser** (coupe tout), **Lance-qui-pète** (tire des cacas, avec le bruit qui va avec), **Calfitteuse ultime** (mitraillette).
+Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mitrailleuse laser, pistolet à bulles, mitraillette à eau, canon à confettis, lance-tomates.
+
+### Commandes
+
+| Action | Clavier / souris | Manette |
+|---|---|---|
+| Avancer, reculer, tourner | flèches, ou touches W A S D en position QWERTY (Z Q S D sur un AZERTY) ; souris pour viser une fois la souris capturée (A/D font alors des pas de côté) | stick analogique |
+| Sauter / jetpack / monter (hélicoptère) | Espace | A |
+| Tirer | F, J, clic gauche | gâchette (réglable) |
+| Changer d'arme | Tab, C, clic droit | réglable |
+| Recharger / descendre (hélicoptère) | R | réglable |
+| Ramasser / monter dans un véhicule / en sortir | E | B |
+| Demi-tour | X | réglable |
+| Vue 1re personne | V | C-haut |
+| Pause | Échap, P | Start |
+| Couper le son | M | — |
+
+Les boutons « réglables » dépendent de la manette : l'écran « Régler la manette » les enregistre.
+
+---
+
+## 3. Comment le code est rangé
+
+Il n'y a aucune étape de construction : du HTML, du CSS et du JavaScript ouverts directement par le navigateur.
+
+```
+index.html            les écrans (accueil, pause, Atelier, réglage manette, tour de rôle, nuit) et les zones d'affichage du jeu
+css/style.css         l'apparence des écrans et de l'affichage
+js/dessins.js         window.KID : les dessins découpés (WebP en base64), une ligne par dessin
+js/jeu.js             TOUT le jeu (environ 170 ko, un seul bloc { ... })
+lib/three.min.js      moteur 3D Three.js r128 (copie locale ; secours internet si absent)
+dessins/originaux/    photos d'origine des dessins
+dessins/decoupes/     dessins découpés (mêmes images que dans js/dessins.js)
+outils/               fichier unique, tests, découpe de dessins (section 6)
+```
+
+### Plan de `js/jeu.js`, dans l'ordre
+
+- **Outils** : `store` (localStorage), `clamp`, `rnd`, `pickOne`, `mk` (canvas).
+- **Sons**, tous synthétisés avec Web Audio (aucun fichier son) :
+  - `fart` (pets, 10 variantes), `bigBoom`, `whoosh`, `bang`, `beep`, `clank`, `honk` ;
+  - moteur des véhicules : `engineStart`, `engineSet`, `engineStop` ;
+  - ambiances : jungle et vent.
+- **Commandes** :
+  - `KB` (touches) et `DEFMAP` / `padMap` (manette) ;
+  - entrées `inKB`, `inPad`, `inAll`, avec `held` et `pressed` pour chaque action ;
+  - écran de réglage manette (`remapTick`) ;
+  - navigation des menus à la manette (`padNav`).
+- **Figurines en carton** :
+  - `processPhoto(img, seuil)` : découpe d'une photo (fond retiré, couleurs ravivées) ;
+  - `buildFigure` / `figData` : planches de carton face et dos, tranche, ombre ;
+  - liste des personnages : tableau `DEF` (id, nom, rôle, `src: KID.xxx`, `back` si dessiné de dos).
+- **Armes** : tableau `WD` (cadence, chargeur, dégâts, vitesse, gravité, explosion…).
+- **Décor** :
+  - textures dessinées par le code (`ctex`, `texRep`) ;
+  - `addBox(x, z, w, d, h, type)` pose un objet avec sa collision ;
+  - éléments répétés regroupés pour la vitesse (`PARTS`, `put`, `buildInstances`).
+- **Mondes** :
+  - objets `W1` (jungle), `W2` (désert) et `W3` (banquise), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
+  - `buildDesert()` et `buildSnow()` construisent les deux derniers ;
+  - `setWorld(nom)` change de monde, avec le ciel et la lumière de `W_CFG`.
+- **Véhicules** :
+  - `addVehicle` et ses variantes `addTank`, `addJeep`, `addSnowmobile`, `addHeli` (champ `kind` : `tank`, `jeep`, `snow`, `heli`) ;
+  - conduite par le joueur : `driveTank`, qui passe la main à `driveHeli` pour l'hélicoptère ;
+  - conduite par les méchants : `botDriveTank`, `botDriveJeep` (sert aussi pour la motoneige), `botDriveHeli` ;
+  - `enterTank` / `exitTank` pour le joueur, `boardTank` / `ejectBot` pour les méchants ;
+  - `tankBotHit` compte les 3 touches qui font sortir le voleur.
+- **Joueurs** :
+  - tableau `players` ;
+  - pendant la mise à jour de chaque joueur, les globales `player` et `input` pointent sur lui (astuce du mode 2 joueurs) ;
+  - `newPlayer`, `updatePlayer`, `hurtPlayer`, `shrink` ; `grow` est désactivée.
+- **Méchants** :
+  - `spawnBot`, `updateBot`, `botShoot`, `damageBot` ;
+  - `b.tanker` : ce méchant cherche un véhicule à voler ; il contourne les murs s'il bloque.
+- **Tirs** : tableau `shots` et `updateShots` (roquettes, missiles à tête chercheuse, gaz, laser, chewing-gum…), `explode`.
+- **Caméra et rendu** :
+  - `camGoal` et `updateCamera` ;
+  - écran coupé avec deux caméras ;
+  - vue 1re personne : `toggleView`, `eyePos`, arme en main dans une scène à part (`vmScene`, `renderVM`).
+- **Temps** : `TEMPS`, `curfewTick`, `goNight`, états `turn` et `night`.
+- **États** : `setState('menu' | 'play' | 'pause' | 'over' | 'turn' | 'night' | 'atelier' | 'remap')`, `startGame`, boucle `frame`.
+- **Crochets de test** (sans effet en jeu), dans la console du navigateur :
+  - `__grib()` : état, vague, méchants ;
+  - `__gribTP(x, z, cap)` : téléporter le joueur ;
+  - `__veh()` : véhicules ;
+  - `__vehTP` : téléporter le véhicule du joueur ;
+  - `__ft()` : tous les méchants deviennent voleurs ;
+  - `__boardHeli()` : un méchant monte dans un hélicoptère ;
+  - `__para()` : parachutes ;
+  - `__bt()`, `__tk()`, `__py()` : méchants, véhicules, joueurs ;
+  - `__gribProcess` : la découpe de photo.
+
+---
+
+## 4. Règles de travail sur ce projet
+
+- **`js/jeu.js` est l'unique source du jeu.** Après une modification, reconstruire le fichier unique avec `python3 outils/fichier_unique.py`, puis tester avec `python3 outils/tester.py`.
+- **Garder Three.js r128.** Le code utilise des API de cette version (par exemple `THREE.sRGBEncoding`). Ne pas passer à une version plus récente sans tout revérifier.
+- **Interface en français.** On respecte **à la lettre** les noms donnés par les enfants (Calfitteuse, Lance-qui-pète, Superman-labar…).
+- **Tests et couvre-feu** : le jeu s'éteint entre 20 h et 7 h. Les outils de test font croire au navigateur qu'il est midi. Sans ça, on teste un écran noir.
+- **Sur un serveur sans carte graphique**, le jeu tourne à environ 10 images par seconde : c'est normal, la vraie vitesse se juge sur le Mac.
+- **Le dépôt GitHub est public**, et il contient les dessins et les photos des enfants. À passer en privé si ça te gêne (Settings → General → Danger Zone sur GitHub).
+
+---
+
+## 5. Ajouter un dessin pour de bon
+
+1. Photographie le dessin à plat, bien éclairé, cadré serré.
+2. `python3 outils/decouper_dessin.py photo.jpg nom-du-perso` (regarde l'aperçu dans `outils/captures/`, et change `--seuil` si besoin).
+3. Ajoute la ligne affichée dans `js/dessins.js` avec une clé libre (`v9`, `h4`…).
+4. Ajoute le personnage dans la liste `DEF` de `js/jeu.js` : `{id:'k11',name:'Son nom',role:'villain',src:KID.v9}` (`role` : `hero` ou `villain` ; ajoute `back:true` s'il est dessiné de dos).
+5. Pour un pouvoir spécial (comme le chewing-gum de Superman-labar), il faut un peu de code : demander à Claude.
+
+---
+
+## 6. Les outils (`outils/`)
+
+Installation, une seule fois : `pip install playwright pillow && playwright install chromium`.
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
+| `python3 outils/tester.py` | lance chaque monde dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
+| `python3 outils/decouper_dessin.py photo.jpg nom` | découpe un dessin comme l'Atelier, et l'enregistre dans `dessins/` |
+
+Pour utiliser le Chrome déjà installé sur le Mac au lieu de celui de Playwright :
+`export CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
+
+---
+
+## 7. Ce qui est rangé dans le navigateur (et pas dans le dépôt)
+
+Le jeu enregistre des choses dans le navigateur (`localStorage`, clés `grib.*`) :
+- les **personnages ajoutés avec l'Atelier** (`grib.chars`) ;
+- le **réglage de la manette** (`grib.map`) ;
+- les derniers choix : héros, mode, difficulté, vague, monde.
+
+Ces réglages dépendent du navigateur **et** de l'adresse du jeu. Ouvrir le jeu ailleurs, dans un autre navigateur, ou depuis une nouvelle page publiée = **Atelier vide et manette à régler de nouveau**.
+Un dessin qui doit rester se met dans le dépôt (section 5).
+
+---
+
+## 8. Décisions prises et idées en attente
+
+**Décidé avec les enfants :**
+- le lance-roquettes est remplacé par le Lance-qui-pète ;
+- on ne grandit plus en touchant les méchants ;
+- seulement les méchants dessinés par les enfants ;
+- les méchants peuvent conduire, et 3 touches les font sortir.
+
+**Laissé de côté :**
+- version télé pour la Freebox (Android TV) : refusée pour l'instant ;
+- vrai bruit de la Calfitteuse enregistré par les enfants (pour l'instant c'est un son synthétisé) ;
+- planche d'autocollants BÉPO à imprimer (sans rapport avec le jeu).
+
+**Pistes possibles :**
+- un monde de plus ;
+- des boss ;
+- un mode 2 joueurs avec deux manettes ;
+- les vrais bruits des enfants enregistrés au micro ;
+- une version télé.
+
+---
+
+## 9. Message de départ pour un nouveau compte Claude
+
+> Je reprends un jeu vidéo fait avec mes enfants : « Les Gribouilleurs » (dépôt GitHub hugueschips/avatrotar). Lis REPRISE.md : tout y est expliqué (règles du jeu, plan du code, règles de travail, outils). Le code est dans le dossier relié (ou sur GitHub). À chaque modification : change js/jeu.js, reconstruis le fichier unique avec outils/fichier_unique.py, teste avec outils/tester.py, publie Les-Gribouilleurs.html comme page, et prépare un commit. On joue sur Mac avec une manette Retro Fighters Brawler64. Prochaine demande : …

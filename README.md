@@ -38,6 +38,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 
 - **Pour essayer** : menu **Atelier des dessins** dans le jeu. Le dessin reste dans le navigateur de cet ordinateur.
 - **Pour de bon** :
+  0. Le plus simple : `python3 outils/decouper_dessin.py photo.jpg nom` fait la découpe et range les fichiers.
   1. Mettre la photo dans `dessins/originaux/`.
   2. Ajouter l'image découpée (WebP en base64) comme nouvelle ligne de `js/dessins.js`.
   3. Déclarer le personnage dans la liste `const DEF=[` de `js/jeu.js`.
@@ -52,7 +53,12 @@ js/dessins.js           les dessins découpés, une ligne par dessin
 lib/three.min.js        Three.js r128 (licence MIT, voir lib/THREE-LICENSE.txt)
 dessins/originaux/      photos d'origine des dessins des enfants
 dessins/decoupes/       les mêmes dessins découpés, en fichiers WebP
+outils/                 fichier unique, tests automatiques, découpe de dessins
+REPRISE.md              note pour reprendre le projet (autre compte, autre ordinateur)
 ```
+
+Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
+Pour vérifier que rien n'est cassé : `python3 outils/tester.py`. Détails dans `REPRISE.md`.
 
 ## À savoir
 
