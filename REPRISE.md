@@ -3,7 +3,7 @@
 Ce fichier sert à reprendre le projet ailleurs : sur un autre compte Claude, un autre ordinateur, ou avec un autre développeur.
 Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout seul quand on change de compte.
 
-*État au 5 décembre 2026 : quatre mondes (jungle, désert, banquise, ville), 1 ou 2 joueurs, 9 méchants dessinés.*
+*État au 5 décembre 2026 : cinq mondes (jungle, désert, banquise, ville, bataille navale), 1 ou 2 joueurs, 9 méchants dessinés.*
 
 ---
 
@@ -39,9 +39,11 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars) ;
   - désert, plus grand, avec des 4x4 pour les courses-poursuites ;
   - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères ;
-  - ville : **sans bord** (8 x 8 pâtés qui se répètent : on ressort de l'autre côté, impression d'infini), rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), **parkings à rampes** où l'on monte en véhicule jusqu'au toit, tremplins dans les rues, parcs, maisons, piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers.
+  - ville : **sans bord** (8 x 8 pâtés qui se répètent : on ressort de l'autre côté, impression d'infini), rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), **parkings à rampes** où l'on monte en véhicule jusqu'au toit, tremplins dans les rues, parcs, maisons, piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers ;
+  - bataille navale : **rien que de l'eau, sans bord** (on ressort de l'autre côté), vagues et mouettes. On part sur le pont de **notre porte-avions** (avions de chasse, hélicoptères, 4 lance-missiles, rampes pour remonter depuis l'eau) ; à côté, nos **croiseurs** et **sous-marins**. Au loin, le **porte-avions ennemi** (pont noir à tête de mort) et sa flotte. Tombé à l'eau, on **nage** (plus lentement) ; les méchants nagent aussi, montent par les rampes, et certains arrivent directement en hélicoptère, en avion de chasse, en croiseur ou en sous-marin. Un engin ennemi dont on fait sauter le pilote reste sur place : on peut le récupérer.
 - **Vague de départ** au choix sur l'écran d'accueil.
-- **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes).
+- **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
+  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**B plonge, A remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
   Engins volants : **Saut (A, Espace) monte, Recharger (B, R) descend** ; en vol, Ramasser descend aussi, et X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
@@ -137,13 +139,13 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `addBox(x, z, w, d, h, type)` pose un objet avec sa collision ;
   - éléments répétés regroupés pour la vitesse (`PARTS`, `put`, `buildInstances`).
 - **Mondes** :
-  - objets `W1` (jungle), `W2` (désert), `W3` (banquise) et `W4` (ville, `buildCity()` ; `etages()` fabrique un immeuble à étages avec escalier, `garage()` un parking à rampes, `wedge()` une rampe ; monde cyclique : `WRAP`, `wrapP`, `wrapD`, et `wrapView` qui pose chaque pâté à la copie la plus proche du joueur avant l'affichage), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
+  - objets `W1` (jungle), `W2` (désert), `W3` (banquise), `W5` (bataille navale, `buildSea()` : eau = grand plan qui suit le joueur, `carrier()` fabrique un porte-avions avec ses rampes et ses engins, `W5.ramps` guide les méchants qui nagent, `seaVehSpawn` fait arriver des méchants dans la flotte ennemie (engins marqués `foe`), `updateSeaFx` anime vagues/radars/mouettes, `seaView` passe en brouillard bleu quand la caméra est sous l'eau ; nage : `P.swim` / `b.swim`) et `W4` (ville, `buildCity()` ; `etages()` fabrique un immeuble à étages avec escalier, `garage()` un parking à rampes, `wedge()` une rampe ; monde cyclique : `WRAP`, `wrapP`, `wrapD`, et `wrapView` qui pose chaque pâté à la copie la plus proche du joueur avant l'affichage), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
   - `buildDesert()` et `buildSnow()` construisent les deux derniers ;
   - `setWorld(nom)` change de monde, avec le ciel et la lumière de `W_CFG`.
 - **Véhicules** :
-  - `addVehicle` et ses variantes `addTank`, `addJeep`, `addQuad`, `addSnowmobile`, `addHeli`, `addBomber` (champ `kind` : `tank`, `jeep`, `quad`, `snow`, `heli`, `bomber` ; `AIR(kind)` = engin volant) ;
-  - conduite par le joueur : `driveTank`, qui passe la main à `driveHeli` pour l'hélicoptère ;
-  - conduite par les méchants : `botDriveTank`, `botDriveJeep` (sert aussi pour la motoneige), `botDriveHeli` ;
+  - `addVehicle` et ses variantes `addTank`, `addJeep`, `addQuad`, `addSnowmobile`, `addHeli`, `addBomber`, `addJet`, `addCruiser`, `addSub`, `addLanceur` (champ `kind` : `tank`, `jeep`, `quad`, `snow`, `heli`, `bomber`, `jet`, `cruiser`, `sub`, `lanceur` ; `AIR(kind)` = engin volant, `NAV(kind)` = navire ou lance-missiles) ;
+  - conduite par le joueur : `driveTank`, qui passe la main à `driveHeli` (hélicoptère, bombardier, avion de chasse) et à `driveNav` (croiseur, sous-marin, lance-missiles) ; tirs : `heliFire`, `navMissile`, `torpedo` ;
+  - conduite par les méchants : `botDriveTank`, `botDriveJeep` (sert aussi pour la motoneige), `botDriveHeli`, `botDriveBomber`, `botDriveJet`, `botDriveNav` ;
   - `enterTank` / `exitTank` pour le joueur, `boardTank` / `ejectBot` pour les méchants ;
   - `tankBotHit` compte les 3 touches qui font sortir le voleur.
 - **Joueurs** :
@@ -209,7 +211,7 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 | Commande | Ce qu'elle fait |
 |---|---|
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
-| `python3 outils/tester.py` | lance chaque monde dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
+| `python3 outils/tester.py` | lance chaque monde (dont `mer`, la bataille navale) dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
 | `python3 outils/decouper_dessin.py photo.jpg nom` | découpe un dessin comme l'Atelier, et l'enregistre dans `dessins/` |
 | `python3 outils/isoler_dessin.py photo.jpg nom X Y` | pour les photos difficiles (ombre, plusieurs personnages, feutre gris) : isole le personnage par son contour et garde ses couleurs (il faut aussi `pip install numpy scipy`) |
 
@@ -248,7 +250,6 @@ Un dessin qui doit rester se met dans le dépôt (section 5).
 - planche d'autocollants BÉPO à imprimer (sans rapport avec le jeu).
 
 **Pistes possibles :**
-- un monde de plus ;
 - des boss ;
 - un mode 2 joueurs avec deux manettes ;
 - les vrais bruits des enfants enregistrés au micro ;
