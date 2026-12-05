@@ -222,7 +222,10 @@ Le jeu enregistre des choses dans le navigateur (`localStorage`, clés `grib.*`)
 - le **réglage de la manette** (`grib.map`) ;
 - les derniers choix : héros, mode, difficulté, vague, monde.
 
-Ces réglages dépendent du navigateur **et** de l'adresse du jeu. Ouvrir le jeu ailleurs, dans un autre navigateur, ou depuis une nouvelle page publiée = **Atelier vide et manette à régler de nouveau**.
+Ces réglages dépendent du navigateur **et** de l'adresse du jeu. Ouvrir le jeu ailleurs, dans un autre navigateur, ou depuis une nouvelle page publiée = **Atelier vide et derniers choix perdus**.
+
+**La manette, elle, suit partout** : son réglage est inscrit dans `js/jeu.js` (constante `MAISON`, juste au-dessus de `DEFMAP`). Pour le changer : « Régler la manette », puis « Copier le réglage », et coller le code dans `MAISON` (ou le donner à Claude). Un réglage fait dans un navigateur reste prioritaire dans ce navigateur ; « Réglages d'usine » revient au réglage `MAISON`.
+
 Un dessin qui doit rester se met dans le dépôt (section 5).
 
 ---

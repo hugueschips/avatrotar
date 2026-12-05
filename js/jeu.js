@@ -431,7 +431,11 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const KB={jump:['Space'],fire:['KeyF','KeyJ','Mouse0'],switch:['Tab','KeyC','Mouse2'],reload:['KeyR'],pickup:['KeyE'],uturn:['KeyX'],pause:['Escape','KeyP'],view:['KeyV']};
 const ACTIONS=Object.keys(KB);
-const DEFMAP={x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3],pickup:[1],uturn:[6],pause:[9]};
+const USINE={x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3],pickup:[1],uturn:[6],pause:[9]};
+/* Réglage de la manette de la maison (Brawler64), inscrit dans le jeu pour qu'il suive partout : autre navigateur, autre adresse, page publiée.
+   Pour le changer : « Régler la manette », puis « Copier le réglage », et coller le code ici. Un réglage fait dans le navigateur reste prioritaire. */
+const MAISON=null;
+const DEFMAP=Object.assign(JSON.parse(JSON.stringify(USINE)),MAISON||{});
 let padMap=Object.assign(JSON.parse(JSON.stringify(DEFMAP)),store.get('grib.map',{}));
 const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
 function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.strafe=clamp(st,-1,1);o.look=lk;for(const a of ACTIONS){const d=!!act[a];o.pressed[a]=d&&!o.prev[a];o.held[a]=d;o.prev[a]=d}}
@@ -458,7 +462,7 @@ addEventListener('wheel',()=>{if(state==='play')wheelSw=true},{passive:true});
 addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
 let padSeen='';
 function padChip(){const gp=getPad(),chip=$('#chip');const id=gp?gp.id:'';if(id===padSeen)return;padSeen=id;
- if(gp){chip.textContent='Manette : '+id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
+ if(gp){chip.textContent='Manette : '+id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!MAISON&&!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
  else chip.textContent='Pas de manette : allume-la et appuie sur un bouton';
  $('#padName').textContent=gp?('Manette trouvée : '+id):'Aucune manette. Allume-la et appuie sur un bouton.'}
 
@@ -1221,6 +1225,7 @@ function snap(gp){return{a:gp.axes.slice(),b:gp.buttons.map(b=>b.pressed||b.valu
 $('#bRStart').onclick=()=>{const gp=getPad();if(!gp){$('#rstep').textContent='Je ne vois pas de manette.';$('#rtip').textContent='Connecte-la en Bluetooth, puis appuie sur un de ses boutons.';return}rm={i:0,map:JSON.parse(JSON.stringify(padMap)),wait:true,base:null,used:new Set()};showStep()};
 $('#bSkip').onclick=()=>{if(!rm)return;rm.i++;rm.wait=true;showStep()};
 $('#bReset').onclick=()=>{padMap=JSON.parse(JSON.stringify(DEFMAP));store.set('grib.map',padMap);rm=null;$('#rstep').textContent='Réglages d\'usine remis.';$('#rtip').textContent=''};
+$('#bCode').onclick=()=>{const t=JSON.stringify(rm?rm.map:padMap);$('#rstep').textContent='Code du réglage :';$('#rtip').textContent=t;try{navigator.clipboard.writeText(t).then(()=>{$('#rstep').textContent='Code du réglage (copié) :'},()=>{})}catch(e){}};
 $('#bBack2').onclick=()=>{if(rm){padMap=rm.map;store.set('grib.map',padMap);rm=null;padSeen=''}setState('menu')};
 function showStep(){if(rm.i>=STEPS.length){padMap=rm.map;store.set('grib.map',padMap);rm=null;$('#rstep').textContent='C\'est réglé !';$('#rtip').textContent='Tu peux jouer.';padSeen='';return}const s=STEPS[rm.i];$('#rstep').textContent=`${rm.i+1}/${STEPS.length} · ${s.t}`;$('#rtip').textContent=s.tip||'Pousse bien jusqu\'au bout.'}
 function remapTick(){const gp=getPad();padChip();
