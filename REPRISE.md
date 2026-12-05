@@ -39,9 +39,11 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars) ;
   - désert, plus grand, avec des 4x4 pour les courses-poursuites ;
   - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères ;
-  - ville : rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers.
+  - ville : **sans bord** (8 x 8 pâtés qui se répètent : on ressort de l'autre côté, impression d'infini), rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), **parkings à rampes** où l'on monte en véhicule jusqu'au toit, tremplins dans les rues, parcs, maisons, piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers.
 - **Vague de départ** au choix sur l'écran d'accueil.
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes).
+  Engins volants : **Saut (A, Espace) monte, Recharger (B, R) descend** ; en vol, Ramasser descend aussi, et X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+- **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
 - **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
@@ -133,7 +135,7 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `addBox(x, z, w, d, h, type)` pose un objet avec sa collision ;
   - éléments répétés regroupés pour la vitesse (`PARTS`, `put`, `buildInstances`).
 - **Mondes** :
-  - objets `W1` (jungle), `W2` (désert), `W3` (banquise) et `W4` (ville, `buildCity()` ; `etages()` fabrique un immeuble à étages avec escalier), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
+  - objets `W1` (jungle), `W2` (désert), `W3` (banquise) et `W4` (ville, `buildCity()` ; `etages()` fabrique un immeuble à étages avec escalier, `garage()` un parking à rampes, `wedge()` une rampe ; monde cyclique : `WRAP`, `wrapP`, `wrapD`, et `wrapView` qui pose chaque pâté à la copie la plus proche du joueur avant l'affichage), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
   - `buildDesert()` et `buildSnow()` construisent les deux derniers ;
   - `setWorld(nom)` change de monde, avec le ciel et la lumière de `W_CFG`.
 - **Véhicules** :
