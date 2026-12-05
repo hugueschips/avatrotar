@@ -198,7 +198,8 @@ body:not(.duo) .fuel{top:56px}
  <div class="card turncard">
   <div class="turnicon" aria-hidden="true">🎮</div>
   <h2>Au tour de ton frère !</h2>
-  <p class="sub">Ça fait 5 minutes que tu joues. Laisse jouer ton frère, puis clique sur OK.</p>
+  <p class="sub" id="turnS">Ça fait 5 minutes que tu joues. Laisse jouer ton frère, puis clique sur OK.</p>
+  <div class="resttime" id="turnT" hidden>60</div>
   <div class="row" style="justify-content:center"><button id="bTurnOk" class="primary">OK</button></div>
  </div>
 </section>
@@ -1511,7 +1512,7 @@ addEventListener('gamepadconnected',()=>{padSeen='?';padChip()});addEventListene
 
 /* ---------------- boucle ---------------- */
 /* ---------------- temps de jeu : chacun son tour + extinction à 20 h ---------------- */
-const TEMPS={tourMinutes:5,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],avertirSecondes:120,compteSecondes:30};
+const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],avertirSecondes:120,compteSecondes:30};
 let playT=0,cfStep='';
 function turnChime(){beep(660,660,.18,'sine',.08);setTimeout(()=>beep(880,880,.18,'sine',.08),180);setTimeout(()=>beep(1320,1320,.3,'sine',.08),360)}
 $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
@@ -1519,13 +1520,18 @@ $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
    CH est gardé dans le navigateur (grib.chrono) : recharger la page ne remet pas le chrono à zéro et ne fait pas sauter la pause.
    jeu : secondes jouées ; vu : dernier instant joué ; fin : heure de fin de la pause obligatoire (ms).
    Une absence aussi longue que la pause (menu, jeu fermé) compte comme une pause : le chrono repart de zéro. */
-const CH=Object.assign({jeu:0,vu:0,fin:0},store.get('grib.chrono',{}));let chSaveT=0;
+const CH=Object.assign({jeu:0,vu:0,fin:0,tour:0},store.get('grib.chrono',{}));let chSaveT=0;
 const chSave=()=>store.set('grib.chrono',CH),mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 addEventListener('storage',e=>{if(e.key==='grib.chrono')Object.assign(CH,store.get('grib.chrono',{}))});
 function goRest(){setState('rest');if(window.__jg)__jg.gain.value=0;if(window.__wg)__wg.gain.value=0;$('#bRestOk').hidden=true;$('#restH').textContent='Pause obligatoire !';$('#restS').textContent=`Ça fait ${TEMPS.jeuMinutes} minutes que tu joues. Va te dégourdir les jambes ! Le jeu revient dans :`}
+/* changement de joueur toutes les TEMPS.tourMinutes : pause de TEMPS.tourPauseSecondes avec décompte avant le bouton OK (CH.tour : heure de fin, gardée elle aussi) */
+function goTurn(){setState('turn');$('#bTurnOk').hidden=true;$('#turnT').hidden=false;$('#turnT').textContent=String(TEMPS.tourPauseSecondes);$('#turnS').textContent=`Ça fait ${TEMPS.tourMinutes} minutes que tu joues. Petite pause, puis c'est au tour de ton frère :`}
+function turnReady(){$('#turnT').hidden=true;$('#turnS').textContent='Passe la manette à ton frère, puis clique sur OK.';$('#bTurnOk').hidden=false;turnChime()}
 function restDone(){$('#restH').textContent='C\'est reparti !';$('#restS').textContent='La pause est finie, tu peux rejouer.';$('#restT').textContent='0:00';const b=$('#bRestOk');b.textContent=players.length?'Reprendre':'OK';b.hidden=false;turnChime()}
 $('#bRestOk').onclick=()=>{playT=0;ambience();setState(players.length?'play':'menu')};
 function chronoTick(raw){const now=Date.now(),lim=TEMPS.jeuMinutes*60,pause=TEMPS.pauseMinutes*60000,el=$('#chrono');
+ if(CH.tour&&!CH.fin){if(now<CH.tour){if(state!=='turn'&&state!=='night')goTurn();const t=String(Math.ceil((CH.tour-now)/1000));if($('#turnT').textContent!==t)$('#turnT').textContent=t}
+  else{CH.tour=0;chSave();if(state==='turn')turnReady()}}
  if(CH.fin){if(now<CH.fin){if(state!=='rest'&&state!=='night')goRest();const t=mmss((CH.fin-now)/1000+.999);if($('#restT').textContent!==t)$('#restT').textContent=t}
   else{CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}}
  else if(state==='play'){if(now-CH.vu>pause)CH.jeu=0;const avant=CH.jeu;CH.jeu+=Math.min(raw,.5);CH.vu=now;
@@ -1560,7 +1566,7 @@ function autoQuality(dt){if(state!=='play'||qLvl>=2)return;qT+=dt;qN++;if(qT<3)r
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;menuT+=dt;curfewTick();chronoTick(raw);
  pollInput();padChip();
  updateWorld(dt,menuT);jungleTick(dt);autoQuality(Math.min(raw,.5));
- if(state==='play'){playT+=dt;if(playT>=TEMPS.tourMinutes*60){playT=0;setState('turn');turnChime()}else{update(dt);if(state==='play'||state==='over')updateCamera(dt)}}
+ if(state==='play'){playT+=dt;if(playT>=TEMPS.tourMinutes*60){playT=0;CH.tour=Date.now()+TEMPS.tourPauseSecondes*1000;chSave();goTurn();turnChime()}else{update(dt);if(state==='play'||state==='over')updateCamera(dt)}}
  else if(state==='turn'||state==='night'||state==='rest'){if(state!=='night')padNav(dt)}
  else if(state==='pause'){if(input.pressed.pause)setState('play');else padNav(dt)}
  else if(state==='over'){padNav(dt);updateBots0(dt)}
