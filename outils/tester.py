@@ -11,7 +11,7 @@ import argparse, asyncio, pathlib, sys
 from playwright.async_api import async_playwright
 from navigateur import ouvrir, RACINE
 
-MONDES = ["jungle", "desert", "snow", "ville"]
+MONDES = ["jungle", "desert", "snow", "ville", "mer"]
 
 
 async def main(page):
