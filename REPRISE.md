@@ -48,6 +48,8 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
 - **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
+  - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
+  - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
   - toutes les 5 minutes, message « laisse jouer ton frère » avec un bouton OK ;
   - le jeu s'éteint à 20 h et se rallume à 7 h ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
@@ -156,8 +158,8 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `camGoal` et `updateCamera` ;
   - écran coupé avec deux caméras ;
   - vue 1re personne : `toggleView`, `eyePos`, arme en main dans une scène à part (`vmScene`, `renderVM`).
-- **Temps** : `TEMPS`, `curfewTick`, `goNight`, états `turn` et `night`.
-- **États** : `setState('menu' | 'play' | 'pause' | 'over' | 'turn' | 'night' | 'atelier' | 'remap')`, `startGame`, boucle `frame`.
+- **Temps** : `TEMPS`, `curfewTick`, `goNight`, chrono `CH` / `chronoTick` / `goRest`, états `turn`, `rest` (pause obligatoire) et `night`.
+- **États** : `setState('menu' | 'play' | 'pause' | 'over' | 'turn' | 'rest' | 'night' | 'atelier' | 'remap')`, `startGame`, boucle `frame`.
 - **Crochets de test** (sans effet en jeu), dans la console du navigateur :
   - `__grib()` : état, vague, méchants ;
   - `__gribTP(x, z, cap)` : téléporter le joueur ;
@@ -169,6 +171,7 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `__para()` : parachutes ;
   - `__bt()`, `__tk()`, `__py()` : méchants, véhicules, joueurs ;
   - `__gribProcess` : la découpe de photo ;
+  - `__chrono()` : temps joué, fin de la pause obligatoire ;
   - `__ev('code')` : exécuter du code à l'intérieur du jeu (pour les tests).
 
 ---
@@ -220,6 +223,7 @@ Pour utiliser le Chrome déjà installé sur le Mac au lieu de celui de Playwrig
 Le jeu enregistre des choses dans le navigateur (`localStorage`, clés `grib.*`) :
 - les **personnages ajoutés avec l'Atelier** (`grib.chars`) ;
 - le **réglage de la manette** (`grib.map`) ;
+- le **chrono** et la fin de la pause obligatoire (`grib.chrono`) ;
 - les derniers choix : héros, mode, difficulté, vague, monde.
 
 Ces réglages dépendent du navigateur **et** de l'adresse du jeu. Ouvrir le jeu ailleurs, dans un autre navigateur, ou depuis une nouvelle page publiée = **Atelier vide et derniers choix perdus**.

@@ -89,3 +89,10 @@ body:not(.duo) .fuel{top:56px}
 @keyframes cdpop{0%{transform:scale(1.5);opacity:0}20%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:.25}}
 .turncard{text-align:center}.turncard h2{font-size:clamp(34px,6vw,52px)}.turnicon{font-size:64px;line-height:1}
 #bTurnOk{min-width:180px;font-size:24px}
+#chrono{position:fixed;left:18px;bottom:18px;z-index:5;background:rgba(29,35,64,.78);color:#fff;font-weight:700;font-size:24px;padding:6px 16px;border-radius:20px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#chrono.late{background:#e5484d;box-shadow:0 4px 0 #9b2226;animation:chpulse 1s ease-in-out infinite}
+#chrono[hidden]{display:none}
+@keyframes chpulse{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#chrono.late{animation:none}}
+.resttime{font-size:clamp(56px,12vw,96px);font-weight:700;line-height:1;margin:0 0 18px;color:var(--accent);font-variant-numeric:tabular-nums}
+#bRestOk{min-width:180px;font-size:24px}

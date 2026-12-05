@@ -24,6 +24,7 @@
 <div id="divider"></div>
 <div id="curfew" hidden></div>
 <div id="countdown" hidden></div>
+<div id="chrono" title="Temps de jeu">⏱ 0:00</div>
 <div id="chip">Pas de manette : allume-la et appuie sur un bouton</div>
 
 <section id="menu" class="screen">
@@ -99,6 +100,16 @@
   <h2>Au tour de ton frère !</h2>
   <p class="sub">Ça fait 5 minutes que tu joues. Laisse jouer ton frère, puis clique sur OK.</p>
   <div class="row" style="justify-content:center"><button id="bTurnOk" class="primary">OK</button></div>
+ </div>
+</section>
+
+<section id="rest" class="screen" hidden>
+ <div class="card turncard">
+  <div class="turnicon" aria-hidden="true">⏸️</div>
+  <h2 id="restH">Pause obligatoire !</h2>
+  <p class="sub" id="restS"></p>
+  <div class="resttime" id="restT">10:00</div>
+  <div class="row" style="justify-content:center"><button id="bRestOk" class="primary" hidden>Reprendre</button></div>
  </div>
 </section>
 
