@@ -99,6 +99,13 @@ body:not(.duo) .fuel{top:56px}
 @keyframes cdpop{0%{transform:scale(1.5);opacity:0}20%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:.25}}
 .turncard{text-align:center}.turncard h2{font-size:clamp(34px,6vw,52px)}.turnicon{font-size:64px;line-height:1}
 #bTurnOk{min-width:180px;font-size:24px}
+#chrono{position:fixed;left:18px;bottom:18px;z-index:5;background:rgba(29,35,64,.78);color:#fff;font-weight:700;font-size:24px;padding:6px 16px;border-radius:20px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#chrono.late{background:#e5484d;box-shadow:0 4px 0 #9b2226;animation:chpulse 1s ease-in-out infinite}
+#chrono[hidden]{display:none}
+@keyframes chpulse{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#chrono.late{animation:none}}
+.resttime{font-size:clamp(56px,12vw,96px);font-weight:700;line-height:1;margin:0 0 18px;color:var(--accent);font-variant-numeric:tabular-nums}
+#bRestOk{min-width:180px;font-size:24px}
 
 </style>
 
@@ -117,6 +124,7 @@ body:not(.duo) .fuel{top:56px}
 <div id="divider"></div>
 <div id="curfew" hidden></div>
 <div id="countdown" hidden></div>
+<div id="chrono" title="Temps de jeu">⏱ 0:00</div>
 <div id="chip">Pas de manette : allume-la et appuie sur un bouton</div>
 
 <section id="menu" class="screen">
@@ -192,6 +200,16 @@ body:not(.duo) .fuel{top:56px}
   <h2>Au tour de ton frère !</h2>
   <p class="sub">Ça fait 5 minutes que tu joues. Laisse jouer ton frère, puis clique sur OK.</p>
   <div class="row" style="justify-content:center"><button id="bTurnOk" class="primary">OK</button></div>
+ </div>
+</section>
+
+<section id="rest" class="screen" hidden>
+ <div class="card turncard">
+  <div class="turnicon" aria-hidden="true">⏸️</div>
+  <h2 id="restH">Pause obligatoire !</h2>
+  <p class="sub" id="restS"></p>
+  <div class="resttime" id="restT">10:00</div>
+  <div class="row" style="justify-content:center"><button id="bRestOk" class="primary" hidden>Reprendre</button></div>
  </div>
 </section>
 
@@ -1429,7 +1447,7 @@ function updateCamera(dt){for(const P of players){player=P;const cam=P.cam;if(WR
 /* ---------------- HUD & écrans ---------------- */
 function renderHearts(P){P=P||player;const el=P.hud.hearts;if(P.ko>0){el.innerHTML='KO… '+Math.ceil(P.ko);return}if(DIFF[diff].inv){el.innerHTML='<b>★</b> Invincible';return}el.innerHTML='<b>'+'♥'.repeat(Math.max(0,P.hp))+'</b><i>'+'♥'.repeat(Math.max(0,P.maxHp-P.hp))+'</i>'}
 let banT=0;function banner(t,small){for(const h of huds){const el=h.banner;el.textContent=t;el.style.fontSize=small?'clamp(22px,3.5vw,38px)':'';el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}}
-function setState(s){state=s;setNav(null);if(s!=='play'&&eng)eng.g.gain.value=0;for(const sc of document.querySelectorAll('.screen'))sc.hidden=sc.id!==s;document.body.classList.toggle('playing',s==='play'||s==='pause'||s==='over'||s==='turn');if(s==='menu')renderMenu();if(s==='atelier')renderAtelier();if(s==='remap')remapIdle();if(s!=='play')for(const h of huds)h.prompt.textContent='';if(s!=='play'){try{document.exitPointerLock()}catch(e){}}}
+function setState(s){state=s;setNav(null);if(s!=='play'&&eng)eng.g.gain.value=0;for(const sc of document.querySelectorAll('.screen'))sc.hidden=sc.id!==s;document.body.classList.toggle('playing',s==='play'||s==='pause'||s==='over'||s==='turn'||(s==='rest'&&players.length>0));if(s==='menu')renderMenu();if(s==='atelier')renderAtelier();if(s==='remap')remapIdle();if(s!=='play')for(const h of huds)h.prompt.textContent='';if(s!=='play'){try{document.exitPointerLock()}catch(e){}}}
 function cardHTML(c,sel,del){return`<button class="pick${sel?' on':''}" data-id="${esc(c.id)}"><img src="${esc(c.url)}" alt=""><span>${esc(c.name)}</span>${del?`<i class="del" data-del="${esc(c.id)}">Supprimer</i>`:''}</button>`}
 function renderMenu(){for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;$('#p2box').hidden=mode!==2;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode===2?'Joueur 1 (manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
 let menuFig=null;function showMenuHero(){if(menuFig)disposeFigure(menuFig);const ch=chars.find(c=>c.id===heroId);menuFig=buildFigure(ch,1.75);menuFig.group.position.set(0,1.2,-2)}
@@ -1488,10 +1506,28 @@ addEventListener('gamepadconnected',()=>{padSeen='?';padChip()});addEventListene
 
 /* ---------------- boucle ---------------- */
 /* ---------------- temps de jeu : chacun son tour + extinction à 20 h ---------------- */
-const TEMPS={tourMinutes:5,extinction:[20,0],reveil:[7,0],avertirSecondes:120,compteSecondes:30};
+const TEMPS={tourMinutes:5,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],avertirSecondes:120,compteSecondes:30};
 let playT=0,cfStep='';
 function turnChime(){beep(660,660,.18,'sine',.08);setTimeout(()=>beep(880,880,.18,'sine',.08),180);setTimeout(()=>beep(1320,1320,.3,'sine',.08),360)}
 $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
+/* chrono : temps de jeu affiché en permanence ; après TEMPS.jeuMinutes de jeu, pause obligatoire de TEMPS.pauseMinutes.
+   CH est gardé dans le navigateur (grib.chrono) : recharger la page ne remet pas le chrono à zéro et ne fait pas sauter la pause.
+   jeu : secondes jouées ; vu : dernier instant joué ; fin : heure de fin de la pause obligatoire (ms).
+   Une absence aussi longue que la pause (menu, jeu fermé) compte comme une pause : le chrono repart de zéro. */
+const CH=Object.assign({jeu:0,vu:0,fin:0},store.get('grib.chrono',{}));let chSaveT=0;
+const chSave=()=>store.set('grib.chrono',CH),mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+addEventListener('storage',e=>{if(e.key==='grib.chrono')Object.assign(CH,store.get('grib.chrono',{}))});
+function goRest(){setState('rest');if(window.__jg)__jg.gain.value=0;if(window.__wg)__wg.gain.value=0;$('#bRestOk').hidden=true;$('#restH').textContent='Pause obligatoire !';$('#restS').textContent=`Ça fait ${TEMPS.jeuMinutes} minutes que tu joues. Va te dégourdir les jambes ! Le jeu revient dans :`}
+function restDone(){$('#restH').textContent='C\'est reparti !';$('#restS').textContent='La pause est finie, tu peux rejouer.';$('#restT').textContent='0:00';const b=$('#bRestOk');b.textContent=players.length?'Reprendre':'OK';b.hidden=false;turnChime()}
+$('#bRestOk').onclick=()=>{playT=0;ambience();setState(players.length?'play':'menu')};
+function chronoTick(raw){const now=Date.now(),lim=TEMPS.jeuMinutes*60,pause=TEMPS.pauseMinutes*60000,el=$('#chrono');
+ if(CH.fin){if(now<CH.fin){if(state!=='rest'&&state!=='night')goRest();const t=mmss((CH.fin-now)/1000+.999);if($('#restT').textContent!==t)$('#restT').textContent=t}
+  else{CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}}
+ else if(state==='play'){if(now-CH.vu>pause)CH.jeu=0;const avant=CH.jeu;CH.jeu+=Math.min(raw,.5);CH.vu=now;
+  if(avant<lim-60&&CH.jeu>=lim-60){banner('Pause dans 1 minute !',true);beep(520,520,.25,'triangle',.08);setTimeout(()=>beep(520,520,.25,'triangle',.08),300)}
+  if(CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pause;chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
+ else if(CH.jeu&&now-CH.vu>pause){CH.jeu=0;chSave()}
+ const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',CH.jeu>=lim-60);el.hidden=state==='night'}
 function goNight(){try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
 function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60;
  const night=stop>wake?(now>=stop||now<wake):(now>=stop&&now<wake);
@@ -1507,7 +1543,7 @@ let navFocus=null,navCD2=0;
 function navItems(){const sc=document.querySelector('.screen:not([hidden])');if(!sc)return[];return[...sc.querySelectorAll('button,label.btn')].filter(e=>e.offsetParent!==null&&!e.disabled)}
 function setNav(el){if(navFocus)navFocus.classList.remove('padfocus');navFocus=el;if(el){el.classList.add('padfocus');try{el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
 function padNav(dt){const it=navItems();if(!it.length)return;
- if(!navFocus||!document.contains(navFocus)||!it.includes(navFocus)){const def=state==='menu'?$('#bPlay'):state==='turn'?$('#bTurnOk'):state==='pause'?$('#bResume'):state==='over'?$('#bAgain'):null;setNav(def&&it.includes(def)?def:it[0])}
+ if(!navFocus||!document.contains(navFocus)||!it.includes(navFocus)){const def=state==='menu'?$('#bPlay'):state==='turn'?$('#bTurnOk'):state==='rest'?$('#bRestOk'):state==='pause'?$('#bResume'):state==='over'?$('#bAgain'):null;setNav(def&&it.includes(def)?def:it[0])}
  const x=inPad.turn,y=inPad.fwd;navCD2-=dt;if(Math.abs(x)<.35&&Math.abs(y)<.35)navCD2=0;
  if(navCD2<=0&&(Math.abs(x)>.6||Math.abs(y)>.6)){navCD2=.25;const dx=Math.abs(x)>Math.abs(y)?Math.sign(x):0,dy=dx?0:-Math.sign(y);const r0=navFocus.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bs=1e9;
   for(const e of it){if(e===navFocus)continue;const r=e.getBoundingClientRect(),ex=r.left+r.width/2-cx,ey=r.top+r.height/2-cy,along=ex*dx+ey*dy;if(along<=4)continue;const sc=along+Math.abs(ex*dy-ey*dx)*2.2;if(sc<bs){bs=sc;best=e}}
@@ -1516,11 +1552,11 @@ function padNav(dt){const it=navItems();if(!it.length)return;
  if(inPad.pressed.pickup){if(state==='pause')setState('play');else if(state==='atelier')setState('menu')}}
 let last=performance.now(),navCD=0,qT=0,qN=0,qLvl=0;
 function autoQuality(dt){if(state!=='play'||qLvl>=2)return;qT+=dt;qN++;if(qT<3)return;const avg=qT/qN;qT=0;qN=0;if(avg>.04){qLvl++;if(qLvl===1)renderer.setPixelRatio(1);else{sun.shadow.mapSize.set(1024,1024);sun.shadow.map&&sun.shadow.map.dispose();sun.shadow.map=null}}}
-function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;menuT+=dt;curfewTick();
+function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;menuT+=dt;curfewTick();chronoTick(raw);
  pollInput();padChip();
  updateWorld(dt,menuT);jungleTick(dt);autoQuality(Math.min(raw,.5));
  if(state==='play'){playT+=dt;if(playT>=TEMPS.tourMinutes*60){playT=0;setState('turn');turnChime()}else{update(dt);if(state==='play'||state==='over')updateCamera(dt)}}
- else if(state==='turn'||state==='night'){if(state==='turn')padNav(dt)}
+ else if(state==='turn'||state==='night'||state==='rest'){if(state!=='night')padNav(dt)}
  else if(state==='pause'){if(input.pressed.pause)setState('play');else padNav(dt)}
  else if(state==='over'){padNav(dt);updateBots0(dt)}
  else if(state==='remap'){remapTick();orbit(dt)}
@@ -1536,7 +1572,7 @@ function wrapView(P){if(!WRAP||!P||curWorld!=='ville')return;const px=P.pos.x,pz
  const mv=o=>{const ox=im(px-o.position.x),oz=im(pz-o.position.z);if(ox||oz){o.position.x+=ox;o.position.z+=oz;_wrapMv.push(o,ox,oz)}};
  for(const o of scene.children)if(!o.isLight&&!o.userData.world&&o!==sun.target)mv(o);for(const t of W4.tanks)mv(t.g)}
 function wrapBack(){for(let i=0;i<_wrapMv.length;i+=3){const o=_wrapMv[i];o.position.x-=_wrapMv[i+1];o.position.z-=_wrapMv[i+2]}_wrapMv.length=0}
-function renderAll(){const W=innerWidth,H=innerHeight,split=players.length>1&&(state==='play'||state==='pause'||state==='over'||state==='turn'||state==='night');
+function renderAll(){const W=innerWidth,H=innerHeight,split=players.length>1&&(state==='play'||state==='pause'||state==='over'||state==='turn'||state==='rest'||state==='night');
  if(!split){setAspect(camera,W/H);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);if(players.length&&state!=='menu'&&state!=='atelier'&&state!=='remap')sunAt(players[0]);figVis(players[0]);if(players.length)wrapView(players[0]);renderer.render(scene,camera);wrapBack();renderVM(players[0],camera);return}
  renderer.setScissorTest(true);for(let i=0;i<2;i++){const P=players[i],y=i===0?H/2:0;setAspect(P.cam,W/(H/2));renderer.setViewport(0,y,W,H/2);renderer.setScissor(0,y,W,H/2);sunAt(P);figVis(P);wrapView(P);renderer.render(scene,P.cam);wrapBack();renderVM(P,P.cam)}renderer.setScissorTest(false)}
 function updateBots0(dt){for(const b of bots){b.walk+=dt*6;animFig(b.F,b.walk,.6,0,true);b.F.pivot.position.y=Math.abs(Math.sin(b.walk))*.4}}
@@ -1544,7 +1580,7 @@ function orbit(dt){const a=menuT*.18;camera.position.set(Math.sin(a)*9,4.2,Math.
  sun.position.set(16,34,9);sun.target.position.set(0,0,0)}
 
 loadChars().then(()=>{setState('menu');requestAnimationFrame(frame)});
-window.__gribTP=(x,z,yaw)=>{if(player){player.pos.x=x;player.pos.z=z;if(yaw!=null)player.yaw=yaw}};window.__ft=()=>bots.forEach(b=>b.tanker=true);window.__ev=c=>eval(c);window.__tk=()=>tanks.map(t=>[!!t.bot,!!t.res,t.botHits,+t.pos.x.toFixed(1),+t.pos.z.toFixed(1),t.box.dead]);window.__bt=()=>bots.map(b=>[!!b.tank,!!b.goTank,b.tanker,+b.pos.x.toFixed(1),+b.pos.z.toFixed(1)]);window.__py=()=>players.map(P=>[+P.pos.y.toFixed(2),+P.fuel.toFixed(0),+P.size.toFixed(2),P.hp]);window.__grib=()=>({state,wave,spawnQ,bots:bots.map(b=>[+b.pos.x.toFixed(1),+b.pos.z.toFixed(1),+b.hp.toFixed(1)]),p:player&&[+player.pos.x.toFixed(1),+player.pos.z.toFixed(1)],t:+menuT.toFixed(1)});
+window.__gribTP=(x,z,yaw)=>{if(player){player.pos.x=x;player.pos.z=z;if(yaw!=null)player.yaw=yaw}};window.__ft=()=>bots.forEach(b=>b.tanker=true);window.__ev=c=>eval(c);window.__chrono=()=>({...CH,state});window.__tk=()=>tanks.map(t=>[!!t.bot,!!t.res,t.botHits,+t.pos.x.toFixed(1),+t.pos.z.toFixed(1),t.box.dead]);window.__bt=()=>bots.map(b=>[!!b.tank,!!b.goTank,b.tanker,+b.pos.x.toFixed(1),+b.pos.z.toFixed(1)]);window.__py=()=>players.map(P=>[+P.pos.y.toFixed(2),+P.fuel.toFixed(0),+P.size.toFixed(2),P.hp]);window.__grib=()=>({state,wave,spawnQ,bots:bots.map(b=>[+b.pos.x.toFixed(1),+b.pos.z.toFixed(1),+b.hp.toFixed(1)]),p:player&&[+player.pos.x.toFixed(1),+player.pos.z.toFixed(1)],t:+menuT.toFixed(1)});
 }
 
 </script>
