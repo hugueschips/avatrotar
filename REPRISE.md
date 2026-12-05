@@ -50,7 +50,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
-  - toutes les 5 minutes, message « laisse jouer ton frère » avec un bouton OK ;
+  - toutes les 5 minutes, écran « Au tour de ton frère » : **pause de 60 secondes avec décompte** (`tourPauseSecondes`), puis bouton OK ; la pause tient aussi après un rechargement ;
   - le jeu s'éteint à 20 h et se rallume à 7 h ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
