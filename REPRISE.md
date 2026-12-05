@@ -3,7 +3,7 @@
 Ce fichier sert à reprendre le projet ailleurs : sur un autre compte Claude, un autre ordinateur, ou avec un autre développeur.
 Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout seul quand on change de compte.
 
-*État au 4 décembre 2026 : trois mondes (jungle, désert, banquise), 1 ou 2 joueurs, 9 méchants dessinés.*
+*État au 5 décembre 2026 : quatre mondes (jungle, désert, banquise, ville), 1 ou 2 joueurs, 9 méchants dessinés.*
 
 ---
 
@@ -38,9 +38,10 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Mondes** :
   - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars) ;
   - désert, plus grand, avec des 4x4 pour les courses-poursuites ;
-  - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères.
+  - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères ;
+  - ville : rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers.
 - **Vague de départ** au choix sur l'écran d'accueil.
-- **Véhicules** : char d'assaut, 4x4, motoneige, hélicoptère à missiles.
+- **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes).
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
 - **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
@@ -132,11 +133,11 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `addBox(x, z, w, d, h, type)` pose un objet avec sa collision ;
   - éléments répétés regroupés pour la vitesse (`PARTS`, `put`, `buildInstances`).
 - **Mondes** :
-  - objets `W1` (jungle), `W2` (désert) et `W3` (banquise), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
+  - objets `W1` (jungle), `W2` (désert), `W3` (banquise) et `W4` (ville, `buildCity()` ; `etages()` fabrique un immeuble à étages avec escalier), avec leur taille, leurs points de départ, d'apparition et de ramassage ;
   - `buildDesert()` et `buildSnow()` construisent les deux derniers ;
   - `setWorld(nom)` change de monde, avec le ciel et la lumière de `W_CFG`.
 - **Véhicules** :
-  - `addVehicle` et ses variantes `addTank`, `addJeep`, `addSnowmobile`, `addHeli` (champ `kind` : `tank`, `jeep`, `snow`, `heli`) ;
+  - `addVehicle` et ses variantes `addTank`, `addJeep`, `addQuad`, `addSnowmobile`, `addHeli`, `addBomber` (champ `kind` : `tank`, `jeep`, `quad`, `snow`, `heli`, `bomber` ; `AIR(kind)` = engin volant) ;
   - conduite par le joueur : `driveTank`, qui passe la main à `driveHeli` pour l'hélicoptère ;
   - conduite par les méchants : `botDriveTank`, `botDriveJeep` (sert aussi pour la motoneige), `botDriveHeli` ;
   - `enterTank` / `exitTank` pour le joueur, `boardTank` / `ejectBot` pour les méchants ;
@@ -165,7 +166,8 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `__spawn('Nulos')` : faire apparaître un méchant précis ; `__nulos()` : où sont les Nulos et s'ils roulent ;
   - `__para()` : parachutes ;
   - `__bt()`, `__tk()`, `__py()` : méchants, véhicules, joueurs ;
-  - `__gribProcess` : la découpe de photo.
+  - `__gribProcess` : la découpe de photo ;
+  - `__ev('code')` : exécuter du code à l'intérieur du jeu (pour les tests).
 
 ---
 
