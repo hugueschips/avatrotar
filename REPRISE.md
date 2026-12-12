@@ -49,7 +49,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
-- **Vue à la 1re personne** façon GoldenEye : touches R ou V, ou R sur la manette (à pied seulement) ; en 1re personne, C haut / C bas lèvent ou baissent la tête.
+- **Vue à la 1re personne** façon GoldenEye : touches R ou V, ou R sur la manette (à pied et dans les véhicules) ; en 1re personne, C haut / C bas lèvent ou baissent la tête.
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
@@ -94,9 +94,9 @@ Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mi
 | Hélicoptère : monter / descendre | Espace / Maj | A ou C haut / C bas |
 | 1re personne : lever / baisser la tête | souris | C haut / C bas |
 | Pas de côté | A/D (souris capturée) | C gauche / C droite |
-| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Prendre une arme (elle va dans l'arsenal, on garde celle en main), un jetpack | on passe dessus | on passe dessus |
 | Monter dans un véhicule / en sortir (en vol : parachute) | E | B |
-| Vue 1re / 3e personne (à pied seulement, pas dans un véhicule) | R, V | R |
+| Vue 1re / 3e personne (à pied et dans les véhicules) | R, V | R |
 | Recharger | automatique (plus de bouton) | — |
 | Pause | Échap, P | Start |
 | Couper le son | M | — |
