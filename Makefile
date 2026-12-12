@@ -1,11 +1,19 @@
 # Les Gribouilleurs : commandes rapides
-#   make run         ouvre le jeu (index.html) dans Brave Browser
-#   make run-unique  ouvre le fichier unique Les-Gribouilleurs.html dans Brave
+#   make run         ouvre le jeu (index.html) en plein écran dans Brave Browser
+#   make run-unique  pareil avec le fichier unique Les-Gribouilleurs.html
 #   make build       reconstruit Les-Gribouilleurs.html
 #   make test        lance les tests automatiques
+#
+# Le jeu s'ouvre dans une fenêtre Brave à part (son propre profil, rangé dans
+# ~/.gribouilleurs-brave) : sans barre d'adresse ni onglets, en plein écran,
+# même si Brave est déjà ouvert. Réglages et dessins de l'Atelier y sont gardés.
+# Pour sortir du plein écran : Ctrl+Cmd+F. Pour quitter : Cmd+Q.
 
 NAVIGATEUR ?= Brave Browser
+PROFIL ?= $(HOME)/.gribouilleurs-brave
 PYTHON ?= python3
+OPTIONS = --user-data-dir="$(PROFIL)" --start-fullscreen --no-first-run \
+	--no-default-browser-check --app="file://$(CURDIR)/$(FICHIER)"
 
 .PHONY: run run-unique ouvrir build test
 
@@ -17,9 +25,9 @@ run-unique:
 
 ouvrir:
 	@if [ "$$(uname)" = "Darwin" ]; then \
-		open -a "$(NAVIGATEUR)" "$(CURDIR)/$(FICHIER)"; \
+		open -na "$(NAVIGATEUR)" --args $(OPTIONS); \
 	elif command -v brave-browser >/dev/null 2>&1; then \
-		brave-browser "$(CURDIR)/$(FICHIER)" >/dev/null 2>&1 & \
+		brave-browser $(OPTIONS) >/dev/null 2>&1 & \
 	else \
 		echo "Brave introuvable : ouvrir $(FICHIER) à la main."; exit 1; \
 	fi

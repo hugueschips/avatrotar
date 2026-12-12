@@ -214,7 +214,7 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `make run` | ouvre `index.html` dans Brave Browser (`make run-unique` : le fichier unique ; `make build`, `make test` : raccourcis des deux lignes suivantes) |
+| `make run` | ouvre `index.html` en plein écran dans Brave Browser (fenêtre à part, profil dans `~/.gribouilleurs-brave`) (`make run-unique` : le fichier unique ; `make build`, `make test` : raccourcis des deux lignes suivantes) |
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
 | `python3 outils/tester.py` | lance chaque monde (dont `mer`, la bataille navale) dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
 | `python3 outils/tester_vibrations.py` | vérifie les vibrations avec de fausses manettes (tirs, coups, chute, atterrissage, jetpack, 2 joueurs) |
