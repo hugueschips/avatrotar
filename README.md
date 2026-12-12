@@ -6,7 +6,7 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 
 - Ouvrir `index.html` dans **Chrome** : ça marche hors ligne, Three.js est inclus dans `lib/`.
 - Ou, depuis le dossier : `make run` l'ouvre directement dans **Brave Browser** (`make run-unique` pour le fichier unique, `make build` pour le reconstruire, `make test` pour les tests).
-- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois.
+- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois (il demande aussi B et les 4 boutons C).
 - Pas de compilation, pas de serveur : c'est du HTML/JS simple.
 
 ## Commandes

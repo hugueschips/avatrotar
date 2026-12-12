@@ -57,7 +57,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - le jeu s'éteint à 20 h et se rallume à 7 h ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
-- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre.
+- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut), Z (tir et missiles), R (changer d'arme), B (entrer / sortir d'un véhicule), C haut, C bas, C gauche, C droite, Start. Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut = vue à pied / monter en vol, C bas = recharger à pied / descendre en vol, C gauche / C droite = pas chassés.
 
 ### Personnages
 
