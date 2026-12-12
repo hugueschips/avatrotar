@@ -43,13 +43,13 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - bataille navale : **rien que de l'eau, sans bord** (on ressort de l'autre côté), vagues et mouettes. On part sur le pont de **notre porte-avions** (avions de chasse, hélicoptères, 4 lance-missiles, rampes pour remonter depuis l'eau) ; à côté, nos **croiseurs** et **sous-marins**. Au loin, le **porte-avions ennemi** (pont noir à tête de mort) et sa flotte. Tombé à l'eau, on **nage** (plus lentement) ; les méchants nagent aussi, montent par les rampes, et certains arrivent directement en hélicoptère, en avion de chasse, en croiseur ou en sous-marin. Un engin ennemi dont on fait sauter le pilote reste sur place : on peut le récupérer.
 - **Vague de départ** au choix sur l'écran d'accueil.
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
-  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
-  Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas (Maj) plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
+  Avions (bombardier, avion de chasse) : **A = moteur, stick haut / bas = assiette** (on monte ou on descend selon le nez). Hélicoptère : **A ou C haut monte, C bas (Maj) descend** ; en vol, B (E) saute en parachute. Les véhicules au sol suivent les rampes et les étages.
 - **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
-- **Vue à la 1re personne** façon GoldenEye : touche V, ou C haut sur la manette (à pied seulement).
+- **Vue à la 1re personne** façon GoldenEye : touches R ou V, ou R sur la manette (à pied seulement) ; en 1re personne, C haut / C bas lèvent ou baissent la tête.
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
@@ -57,7 +57,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - le jeu s'éteint à 20 h et se rallume à 7 h ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
-- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut), Z (tir et missiles), R (changer d'arme), B (entrer / sortir d'un véhicule), C haut, C bas, C gauche, C droite, Start. Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut = vue à pied / monter en vol, C bas = recharger à pied / descendre en vol, C gauche / C droite = pas chassés.
+- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut, jetpack, moteur de l'avion), Z (tir et missiles), B (entrer / sortir d'un véhicule), R (vue), L (changer d'arme), C haut, C bas, C gauche, C droite, Start. Plus de bouton Recharger (automatique). Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut / C bas = lever / baisser la tête en 1re personne, monter / descendre en hélicoptère et en sous-marin, C gauche / C droite = pas chassés.
 
 ### Personnages
 
@@ -87,15 +87,17 @@ Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mi
 | Action | Clavier / souris | Manette |
 |---|---|---|
 | Avancer, reculer, tourner | flèches, ou touches W A S D en position QWERTY (Z Q S D sur un AZERTY) ; souris pour viser une fois la souris capturée (A/D font alors des pas de côté) | stick analogique |
-| Sauter / jetpack / monter (hélicoptère) | Espace | A |
+| Sauter / jetpack / monter (hélicoptère) / moteur de l'avion | Espace | A |
 | Tirer | F, J, clic gauche | gâchette (réglable) |
-| Changer d'arme | Tab, C, clic droit | réglable |
-| Recharger / descendre (engin volant) | R | C bas |
-| Monter en vol | Espace | A ou C haut |
+| Changer d'arme | Tab, C, clic droit | L |
+| Avion : monter / descendre (assiette) | flèche haut / bas | stick haut / bas |
+| Hélicoptère : monter / descendre | Espace / Maj | A ou C haut / C bas |
+| 1re personne : lever / baisser la tête | souris | C haut / C bas |
 | Pas de côté | A/D (souris capturée) | C gauche / C droite |
 | Prendre une arme, un jetpack | on passe dessus | on passe dessus |
 | Monter dans un véhicule / en sortir (en vol : parachute) | E | B |
-| Vue 1re / 3e personne (à pied seulement, pas dans un véhicule) | V | C haut |
+| Vue 1re / 3e personne (à pied seulement, pas dans un véhicule) | R, V | R |
+| Recharger | automatique (plus de bouton) | — |
 | Pause | Échap, P | Start |
 | Couper le son | M | — |
 
