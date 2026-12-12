@@ -1836,7 +1836,7 @@ addEventListener('gamepadconnected',()=>{padSeen='?';padChip()});addEventListene
 
 /* ---------------- boucle ---------------- */
 /* ---------------- temps de jeu : chacun son tour + extinction à 20 h ---------------- */
-const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],avertirSecondes:120,compteSecondes:30};
+const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],sansExtinction:['2026-12-12'],avertirSecondes:120,compteSecondes:30};
 let playT=0,cfStep='';
 function turnChime(){beep(660,660,.18,'sine',.08);setTimeout(()=>beep(880,880,.18,'sine',.08),180);setTimeout(()=>beep(1320,1320,.3,'sine',.08),360)}
 $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
@@ -1864,7 +1864,9 @@ function chronoTick(raw){const now=Date.now(),lim=TEMPS.jeuMinutes*60,pause=TEMP
  else if(CH.jeu&&now-CH.vu>pause){CH.jeu=0;chSave()}
  const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',CH.jeu>=lim-60);el.hidden=state==='night'}
 function goNight(){try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
-function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60;
+/* sansExtinction : soirs (AAAA-MM-JJ, heure du Mac) où le jeu ne s'éteint pas à 20 h mais à minuit ; le lendemain, la règle normale reprend */
+function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60,p2=n=>String(n).padStart(2,'0');let stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60;
+ if(stop>wake&&(TEMPS.sansExtinction||[]).includes(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())))stop=86400;
  const night=stop>wake?(now>=stop||now<wake):(now>=stop&&now<wake);
  if(night){if(state!=='night')goNight();return}
  if(state==='night'){muted=false;try{ambience()}catch(e){}if(players.length)cleanupToMenu();else setState('menu')}
