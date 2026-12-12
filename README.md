@@ -17,11 +17,12 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Sauter, voler en jetpack (maintenu) | A | Espace |
 | Tirer | Z / gâchette | F ou clic gauche |
 | Changer d'arme | R | Tab, clic droit ou molette |
-| Pas de côté | C gauche / C droite | A/D (souris capturée) |
+| Pas de côté (1re et 3e personne) | C gauche / C droite | A/D (souris capturée) |
+| Vue 1re / 3e personne (à pied seulement) | C haut | V |
+| En vol : monter, descendre | C haut (ou A), C bas | Espace, R |
 | Recharger | C bas | R |
 | Prendre une arme, un jetpack | on passe dessus | on passe dessus |
 | Monter / descendre d'un véhicule (en vol : parachute) | B | E |
-| Demi-tour | L | X |
 | Pause | Start | P ou Échap |
 
 La manette **vibre** (réglage Oui / Non dans le menu) : à chaque tir, plus fort pour les grosses armes (roquettes, Lance-qui-pète, tomates, canon du char), quand on se fait toucher, pendant une grande chute, à l'atterrissage et tant que le jetpack souffle. À deux, chacun sent ses propres coups sur sa manette.
