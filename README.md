@@ -28,7 +28,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 
 ## Ce qu'il y a dedans
 
-- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (manette en haut, clavier + souris en bas).
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
@@ -60,7 +60,8 @@ REPRISE.md              note pour reprendre le projet (autre compte, autre ordin
 ```
 
 Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
-Pour vérifier que rien n'est cassé : `python3 outils/tester.py`. Détails dans `REPRISE.md`.
+Pour vérifier que rien n'est cassé : `python3 outils/tester.py`.
+Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Détails dans `REPRISE.md`.
 
 ## À savoir
 
