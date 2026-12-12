@@ -429,9 +429,11 @@ const keys={};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyM'){muted=!muted;ambience()}if(!actx&&state==='menu')audioOn();if(state==='play'&&['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-const KB={jump:['Space'],fire:['KeyF','KeyJ','Mouse0'],switch:['Tab','KeyC','Mouse2'],reload:['KeyR'],pickup:['KeyE'],pause:['Escape','KeyP'],view:['KeyV']};
+const KB={jump:['Space'],fire:['KeyF','KeyJ','Mouse0'],switch:['Tab','KeyC','Mouse2'],reload:['KeyR'],pickup:['KeyE'],pause:['Escape','KeyP'],view:['KeyV'],cup:[],cdown:[],cleft:[],cright:[]};
 const ACTIONS=Object.keys(KB);
-const USINE={v2:1,x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3,{a:3,s:1}],pickup:[1],pause:[9]};
+const USINE={v2:1,v3:1,x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[],pickup:[1],pause:[9],view:[],
+ /* boutons C : sur la Brawler64 en XInput ils passent souvent par le stick droit ; sinon, les régler dans « Régler la manette » */
+ cup:[{a:3,s:-1}],cdown:[{a:3,s:1}],cleft:[{a:2,s:-1}],cright:[{a:2,s:1}]};
 /* Réglage de la manette de la maison (Brawler64), inscrit dans le jeu pour qu'il suive partout : autre navigateur, autre adresse, page publiée.
    Pour le changer : « Régler la manette », puis « Copier le réglage », et coller le code ici. Un réglage fait dans le navigateur reste prioritaire. */
 const MAISON=null;
@@ -440,6 +442,8 @@ let padMap=Object.assign(JSON.parse(JSON.stringify(DEFMAP)),store.get('grib.map'
 /* Décembre 2026 : B (ancien bouton Recharger) sert maintenant à monter / descendre des véhicules, Recharger passe sur C bas.
    On convertit une fois un réglage enregistré avant ce changement. */
 {const old=store.get('grib.map',null);if(old&&!old.v2){padMap.pickup=(old.reload&&old.reload.length?old.reload:DEFMAP.pickup).slice();padMap.reload=[{a:3,s:1}];padMap.v2=1;store.set('grib.map',padMap)}}
+/* Boutons C devenus 4 actions réglables (C haut/bas/gauche/droite) : on complète un ancien réglage avec les valeurs d'usine. */
+{const st=store.get('grib.map',null);if(st&&!st.v3){for(const k of ['cup','cdown','cleft','cright'])if(!(st[k]&&st[k].length))padMap[k]=USINE[k].slice();padMap.reload=(padMap.reload||[]).filter(e=>typeof e==='number');delete padMap.uturn;padMap.v3=1;store.set('grib.map',padMap)}}
 const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,cy:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
 function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.strafe=clamp(st,-1,1);o.look=lk;for(const a of ACTIONS){const d=!!act[a];o.pressed[a]=d&&!o.prev[a];o.held[a]=d;o.prev[a]=d}}
 /* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2 */
@@ -467,10 +471,10 @@ function readPad(gp){let pf=0,pt=0,ps=0,pc=0;const pa={};
  let x=(gp.axes[padMap.x.i]||0)*padMap.x.s,y=(gp.axes[padMap.y.i]||0)*padMap.y.s;const m=Math.hypot(x,y);
  if(m<.2){x=0;y=0}else{const k=Math.min(1,(m-.2)/.75)/m;x*=k;y*=k}
  pf+=y;pt+=x;
- // boutons C (stick droit en XInput) : C gauche / C droite = pas de côté, C haut / C bas = monter / descendre en vol
- if(padMap.x.i!==2&&padMap.y.i!==3){const cx=gp.axes[2]||0,cy=gp.axes[3]||0;if(Math.abs(cx)>.5)ps=Math.sign(cx);if(Math.abs(cy)>.5)pc=Math.sign(cy)}
  if(gp.mapping==='standard'){const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(12))pf+=1;if(B(13))pf-=1;if(B(15))pt+=1;if(B(14))pt-=1}
- if(state!=='remap'){for(const a of ACTIONS)pa[a]=(padMap[a]||[]).some(e=>entryDown(gp,e));if(!(padMap.view&&padMap.view.length)&&gp.mapping==='standard')pa.view=(gp.axes[3]||0)<-.6}
+ if(state!=='remap')for(const a of ACTIONS)pa[a]=(padMap[a]||[]).some(e=>entryDown(gp,e));
+ // boutons C : C gauche / C droite = pas de côté, C haut / C bas = monter / descendre en vol
+ ps=(pa.cright?1:0)-(pa.cleft?1:0);pc=(pa.cdown?1:0)-(pa.cup?1:0);
  return{f:pf,t:pt,s:ps,c:pc,a:pa}}
 addEventListener('mousedown',e=>{if(state!=='play')return;keys['Mouse'+e.button]=true;if(e.target===renderer.domElement&&document.pointerLockElement!==renderer.domElement){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}});
 addEventListener('mouseup',e=>{keys['Mouse'+e.button]=false});
@@ -1331,9 +1335,9 @@ function updatePlayer(P,dt){
  // armes
  P.fireT-=dt;
  if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0)finishReload()}
- if(input.pressed.reload)startReload();
+ if(input.pressed.reload||input.pressed.cdown)startReload();
  if(input.pressed.switch&&P.inv.length>1)switchWeapon();
- if(input.pressed.view)toggleView(P);
+ if(input.pressed.view||input.pressed.cup)toggleView(P);
  if(P.fps&&input.lookY)P.pitch=clamp(P.pitch-input.lookY,-.9,.8);
  if(wd.melee){if(input.held.fire&&P.fireT<=0){swing();P.fireT=wd.rate}}
  else if(input.held.fire&&P.fireT<=0&&P.reloadT<=0){if(am.mag>0){fire();if(!D.inv)am.mag--;P.fireT=wd.rate;if(am.mag===0&&am.res>0)startReload()}else if(am.res>0)startReload();else if(input.pressed.fire){SFX.empty();banner('Plus de munitions !',true)}}
@@ -1467,11 +1471,11 @@ $('#bSave').onclick=()=>{if(!edCanvas)return;let url=edCanvas.toDataURL('image/w
 $('#bBack1').onclick=()=>setState('menu');
 
 /* ---------------- réglage manette ---------------- */
-const STEPS=[{k:'y',t:'Pousse le stick vers le HAUT',ax:1},{k:'x',t:'Pousse le stick vers la DROITE',ax:1},{k:'jump',t:'Bouton pour SAUTER',tip:'Par exemple A'},{k:'fire',t:'Bouton pour TIRER',tip:'Par exemple Z, la gâchette sous la manette'},{k:'switch',t:'Bouton pour CHANGER D\'ARME',tip:'Par exemple R'},{k:'view',t:'Bouton pour la VUE 1re PERSONNE',tip:'Par exemple C haut'},{k:'pickup',t:'Bouton pour MONTER dans un véhicule ou en SORTIR',tip:'Par exemple B'},{k:'reload',t:'Bouton pour RECHARGER',tip:'Par exemple C bas'},{k:'pause',t:'Bouton PAUSE',tip:'Start'}];
+const STEPS=[{k:'y',t:'Pousse le stick vers le HAUT',ax:1},{k:'x',t:'Pousse le stick vers la DROITE',ax:1},{k:'jump',t:'Bouton pour SAUTER (et voler en jetpack)',tip:'Par exemple A'},{k:'fire',t:'Bouton pour TIRER (et lancer les missiles)',tip:'Par exemple Z, la gâchette sous la manette'},{k:'switch',t:'Bouton pour CHANGER D\'ARME',tip:'Par exemple R'},{k:'pickup',t:'Bouton pour ENTRER dans un véhicule ou en SORTIR',tip:'Par exemple B'},{k:'cup',t:'Appuie sur C HAUT',tip:'À pied : change la vue. En avion : monte.'},{k:'cdown',t:'Appuie sur C BAS',tip:'À pied : recharge. En avion : descend.'},{k:'cleft',t:'Appuie sur C GAUCHE',tip:'Pas chassé à gauche'},{k:'cright',t:'Appuie sur C DROITE',tip:'Pas chassé à droite'},{k:'pause',t:'Bouton PAUSE',tip:'Start'}];
 let rm=null;
 function remapIdle(){rm=null;$('#rstep').textContent='Appuie sur Commencer, puis suis les consignes.';$('#rtip').textContent='Astuce : sur Mac, utilise Chrome. Si la manette ne répond pas, essaie son mode Switch ou PC.'}
 function snap(gp){return{a:gp.axes.slice(),b:gp.buttons.map(b=>b.pressed||b.value>.5)}}
-$('#bRStart').onclick=()=>{const gp=getPad();if(!gp){$('#rstep').textContent='Je ne vois pas de manette.';$('#rtip').textContent='Connecte-la en Bluetooth, puis appuie sur un de ses boutons.';return}rm={i:0,map:JSON.parse(JSON.stringify(padMap)),wait:true,base:null,used:new Set()};showStep()};
+$('#bRStart').onclick=()=>{const gp=getPad();if(!gp){$('#rstep').textContent='Je ne vois pas de manette.';$('#rtip').textContent='Connecte-la en Bluetooth, puis appuie sur un de ses boutons.';return}rm={i:0,map:Object.assign(JSON.parse(JSON.stringify(padMap)),{reload:[],view:[],v2:1,v3:1}),wait:true,base:null,used:new Set()};showStep()};
 $('#bSkip').onclick=()=>{if(!rm)return;rm.i++;rm.wait=true;showStep()};
 $('#bReset').onclick=()=>{padMap=JSON.parse(JSON.stringify(DEFMAP));store.set('grib.map',padMap);rm=null;$('#rstep').textContent='Réglages d\'usine remis.';$('#rtip').textContent=''};
 $('#bCode').onclick=()=>{const t=JSON.stringify(rm?rm.map:padMap);$('#rstep').textContent='Code du réglage :';$('#rtip').textContent=t;try{navigator.clipboard.writeText(t).then(()=>{$('#rstep').textContent='Code du réglage (copié) :'},()=>{})}catch(e){}};
