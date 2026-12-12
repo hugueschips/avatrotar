@@ -3,7 +3,7 @@
 Ce fichier sert à reprendre le projet ailleurs : sur un autre compte Claude, un autre ordinateur, ou avec un autre développeur.
 Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout seul quand on change de compte.
 
-*État au 5 décembre 2026 : cinq mondes (jungle, désert, banquise, ville, bataille navale), 1 ou 2 joueurs, 9 méchants dessinés.*
+*État au 5 décembre 2026 : cinq mondes (jungle, désert, banquise, ville, bataille navale), 1 ou 2 joueurs, 10 méchants dessinés.*
 
 ---
 
@@ -75,6 +75,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 | Crayontoman | méchant | `v7` | crayontoman |
 | Superman-labar (tire du chewing-gum qui colle aux cheveux et ralentit) | méchant | `v8` | superman-labar |
 | Nulos (vue de face **et** de côté ; touché, il se met en boule et roule, puis explose au premier obstacle) | méchant | `v9` + `v9s` | nulos |
+| Le Méchant Sap (tire de la neige qui fait glisser 5 s, comme sur le lac gelé ; **seuls le Lance-flamme et la Bombe à trou noir le battent**, les autres armes et les véhicules ne lui font rien) | méchant | `v10` | le-mechant-sap |
 
 Il n'y a **que** les méchants dessinés par les enfants. Les méchants génériques ont été retirés à la demande.
 
@@ -174,7 +175,7 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `__vehTP` : téléporter le véhicule du joueur ;
   - `__ft()` : tous les méchants deviennent voleurs ;
   - `__boardHeli()` : un méchant monte dans un hélicoptère ;
-  - `__spawn('Nulos')` : faire apparaître un méchant précis ; `__nulos()` : où sont les Nulos et s'ils roulent ;
+  - `__spawn('Nulos')` : faire apparaître un méchant précis ; `__sap(d)` : vie des Méchants Sap (et les place à d m devant), temps de glisse du joueur ; `__nulos()` : où sont les Nulos et s'ils roulent ;
   - `__para()` : parachutes ;
   - `__bt()`, `__tk()`, `__py()` : méchants, véhicules, joueurs ;
   - `__gribProcess` : la découpe de photo ;
