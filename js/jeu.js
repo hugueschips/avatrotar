@@ -1289,6 +1289,8 @@ function updatePlayer(P,dt){
  const D=DIFF[diff];
  if(input.pressed.pause){setState('pause');return}
  const wd=WD[P.cur],am=P.ammo[P.cur];let f=input.fwd;
+ // changer de vue (1re / 3e personne), à pied comme dans un véhicule
+ if(input.pressed.view)toggleView(P);
  if(P.tank)driveTank(P.tank,dt,D);else{
  // tourner
  if(P.turnT>0){P.turnT-=dt;const k=1-Math.max(0,P.turnT)/.3;P.yaw=P.turnFrom+Math.PI*(k*k*(3-2*k))}else P.yaw-=input.turn*2.7*dt+input.look;
@@ -1305,7 +1307,6 @@ function updatePlayer(P,dt){
  P.fireT-=dt;
  if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0)finishReload()}
  if(input.pressed.switch&&P.inv.length>1)switchWeapon();
- if(input.pressed.view)toggleView(P);
  if(P.fps&&input.lookY)P.pitch=clamp(P.pitch-input.lookY,-.9,.8);
  // 1re personne, comme GoldenEye : C haut / C bas lèvent ou baissent la tête
  if(P.fps&&input.cy)P.pitch=clamp(P.pitch-input.cy*1.5*dt,-.9,.8);
@@ -1318,7 +1319,7 @@ function updatePlayer(P,dt){
  HUD().prompt.textContent=P.tank?(AIR(P.tank.kind)?((P.tank.kind==='bomber'||P.tank.kind==='jet')?(P.tank.landed&&P.tank.speed<(P.tank.kind==='jet'?12:8)?'A (Espace) : moteur, pour rouler et décoller · ':'A : moteur · ')+'stick haut : monter, stick bas : descendre · ':'A ou C haut (Espace) monte · C bas (Maj) descend · ')+(P.tank.landed?'B (E) : sortir':(P.tank.kind==='bomber'?'Tir : bombes · ':P.tank.kind==='jet'?'Tir : missiles · ':'')+'B (E) : parachute · '+Math.round(P.tank.pos.y)+' m'):NAV(P.tank.kind)?navPrompt(P.tank):'Descendre : B (E) · Saut = klaxon'):nearT?('Monter : '+VEH[nearT.kind])+' : B (E)':'';
  let acted=false;if(input.pressed.pickup){if(P.tank){exitTank();acted=true}else if(nearT){enterTank(nearT);acted=true}}
  if(near&&near.w==='jetpack'){giveJetpack(P);banner('Jetpack ! Garde Saut appuyé pour voler',true);SFX.pick();near.active=false;near.t=20;scene.remove(near.g)}
- else if(near){const w=near.w;if(!P.inv.includes(w)){P.inv.push(w);P.inv.sort((a,b)=>WORDER.indexOf(a)-WORDER.indexOf(b));P.ammo[w]={mag:WD[w].mag,res:WD[w].mag*2};switchWeapon(w)}else{P.ammo[w].res+=WD[w].mag*2;SFX.pick()}banner(WD[w].name,true);near.active=false;near.t=20;scene.remove(near.g)}
+ else if(near){const w=near.w;if(!P.inv.includes(w)){P.inv.push(w);P.inv.sort((a,b)=>WORDER.indexOf(a)-WORDER.indexOf(b));P.ammo[w]={mag:WD[w].mag,res:WD[w].mag*2};SFX.pick();banner(WD[w].name+' : dans ton arsenal (L pour la prendre)',true)}/* on garde l'arme en main : la nouvelle va dans l'arsenal */else{P.ammo[w].res+=WD[w].mag*2;SFX.pick();banner(WD[w].name+' : munitions',true)}near.active=false;near.t=20;scene.remove(near.g)}
  for(let i=items.length-1;i>=0;i--){const it=items[i];
   if(Math.hypot(it.m.position.x-P.pos.x,it.m.position.z-P.pos.z)<1.2&&Math.abs(it.y-P.pos.y)<1.3){if(it.type==='heart'){if(P.hp>=P.maxHp)continue;P.hp++;renderHearts(P)}else{for(const w of P.inv)if(P.ammo[w].res!==Infinity)P.ammo[w].res+=WD[w].mag}SFX.pick();scene.remove(it.m);items.splice(i,1);continue}
   }
@@ -1424,7 +1425,7 @@ $('#bAtelier').onclick=()=>setState('atelier');$('#bRemap').onclick=()=>setState
 $('#bResume').onclick=()=>setState('play');$('#bQuit').onclick=$('#bMenu2').onclick=()=>{cleanupToMenu()};
 $('#bAgain').onclick=()=>startGame();
 function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo','quad');setState('menu')}
-$('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Passer dessus','prendre une arme ou un jetpack par terre'],['C gauche / C droite','pas de côté'],['Changer d\'arme / L / Tab','changer d\'arme (on recharge tout seul)'],['B / E','monter dans un véhicule ou en sortir (en vol : parachute)'],['Avion','A = moteur, stick haut / bas = monter / descendre'],['Hélicoptère','A ou C haut monte, C bas descend'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / R ou V','1re ou 3e personne, à pied ; en 1re personne, C haut / C bas lèvent ou baissent la tête, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+$('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Passer dessus','prendre une arme ou un jetpack par terre'],['C gauche / C droite','pas de côté'],['Changer d\'arme / L / Tab','changer d\'arme (on recharge tout seul)'],['B / E','monter dans un véhicule ou en sortir (en vol : parachute)'],['Avion','A = moteur, stick haut / bas = monter / descendre'],['Hélicoptère','A ou C haut monte, C bas descend'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / R ou V','1re ou 3e personne, à pied ou en véhicule ; en 1re personne, C haut / C bas lèvent ou baissent la tête, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 
 /* ---------------- atelier ---------------- */
 let edImg=null,edCanvas=null,edRole='hero';

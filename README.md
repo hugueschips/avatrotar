@@ -17,10 +17,10 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Sauter, voler en jetpack (maintenu) | A | Espace |
 | Tirer (et les missiles) | Z / gâchette | F ou clic gauche |
 | Changer d'arme | L | Tab, clic droit ou molette |
-| Vue 1re / 3e personne (à pied seulement) | R | R ou V |
+| Vue 1re / 3e personne (à pied et dans les véhicules) | R | R ou V |
 | En 1re personne : lever / baisser la tête | C haut / C bas | souris (capturée) |
 | Pas de côté (1re et 3e personne) | C gauche / C droite | A/D (souris capturée) |
-| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Prendre une arme (elle va dans l'arsenal, on garde celle en main), un jetpack | on passe dessus | on passe dessus |
 | Monter / descendre d'un véhicule (en vol : parachute) | B | E |
 | Avion : moteur | A (maintenu) | Espace |
 | Avion : monter / descendre | stick haut / stick bas (assiette) | flèche haut / bas |
