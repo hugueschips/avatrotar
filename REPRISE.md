@@ -32,7 +32,7 @@ Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout 
 Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluetooth **Retro Fighters Brawler64** (style N64) ou au clavier et à la souris.
 
 - **Jouer** : ouvrir `index.html` (dossier complet), ou `Les-Gribouilleurs.html` (un seul fichier qui marche hors ligne).
-- **Modes** : 1 joueur, ou 2 joueurs en écran coupé à l'horizontale (en haut la manette, en bas le clavier et la souris), en coopération.
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé à l'horizontale (en haut la 1re manette, en bas la 2e manette ; s'il n'y a qu'une manette, le joueur 2 joue au clavier et à la souris), en coopération. Les deux manettes partagent le même réglage ; les menus répondent aux deux. Code : `getPads`, `readPad`, entrées `inPad` (joueur 1), `inP2` (2e manette + clavier), `inPads` (menus).
   Tirer sur son copain le fait rapetisser pendant 5 s. Tirer sur les méchants **ne fait plus grandir** : c'est retiré à la demande.
 - **Difficulté** : Facile, Normal, Invincible (aucun dégât, munitions illimitées).
 - **Mondes** :
@@ -251,7 +251,6 @@ Un dessin qui doit rester se met dans le dépôt (section 5).
 
 **Pistes possibles :**
 - des boss ;
-- un mode 2 joueurs avec deux manettes ;
 - les vrais bruits des enfants enregistrés au micro ;
 - une version télé.
 
