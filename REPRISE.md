@@ -44,12 +44,12 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Vague de départ** au choix sur l'écran d'accueil.
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
   avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
-  Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) ou X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+  Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) saute en parachute. Les véhicules au sol suivent les rampes et les étages.
 - **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
-- **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
+- **Vue à la 1re personne** façon GoldenEye : touche V, ou C haut sur la manette (à pied seulement).
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
@@ -96,8 +96,7 @@ Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mi
 | Pas de côté | A/D (souris capturée) | C gauche / C droite |
 | Prendre une arme, un jetpack | on passe dessus | on passe dessus |
 | Monter dans un véhicule / en sortir (en vol : parachute) | E | B |
-| Demi-tour | X | réglable |
-| Vue 1re personne | V | C-haut |
+| Vue 1re / 3e personne (à pied seulement, pas dans un véhicule) | V | C haut |
 | Pause | Échap, P | Start |
 | Couper le son | M | — |
 
