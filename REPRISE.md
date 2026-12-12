@@ -45,6 +45,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
   avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
   Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) ou X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+- **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
@@ -215,6 +216,7 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 |---|---|
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
 | `python3 outils/tester.py` | lance chaque monde (dont `mer`, la bataille navale) dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
+| `python3 outils/tester_vibrations.py` | vérifie les vibrations avec de fausses manettes (tirs, coups, chute, atterrissage, jetpack, 2 joueurs) |
 | `python3 outils/decouper_dessin.py photo.jpg nom` | découpe un dessin comme l'Atelier, et l'enregistre dans `dessins/` |
 | `python3 outils/isoler_dessin.py photo.jpg nom X Y` | pour les photos difficiles (ombre, plusieurs personnages, feutre gris) : isole le personnage par son contour et garde ses couleurs (il faut aussi `pip install numpy scipy`) |
 

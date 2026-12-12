@@ -22,6 +22,8 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Monter / descendre d'un véhicule (en vol : parachute) | B | E |
 | Demi-tour | L | X |
 | Pause | Start | P ou Échap |
+
+La manette **vibre** (réglage Oui / Non dans le menu) : à chaque tir, plus fort pour les grosses armes (roquettes, Lance-qui-pète, tomates, canon du char), quand on se fait toucher, pendant une grande chute, à l'atterrissage et tant que le jetpack souffle. À deux, chacun sent ses propres coups sur sa manette.
 | Couper les bruits d'ambiance | — | M |
 
 Dans les menus, le stick déplace le cadre bleu et A valide.
@@ -61,7 +63,7 @@ REPRISE.md              note pour reprendre le projet (autre compte, autre ordin
 
 Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
 Pour vérifier que rien n'est cassé : `python3 outils/tester.py`.
-Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Détails dans `REPRISE.md`.
+Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Vibrations : `python3 outils/tester_vibrations.py`. Détails dans `REPRISE.md`.
 
 ## À savoir
 
