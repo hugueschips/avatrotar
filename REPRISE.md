@@ -43,8 +43,8 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - bataille navale : **rien que de l'eau, sans bord** (on ressort de l'autre côté), vagues et mouettes. On part sur le pont de **notre porte-avions** (avions de chasse, hélicoptères, 4 lance-missiles, rampes pour remonter depuis l'eau) ; à côté, nos **croiseurs** et **sous-marins**. Au loin, le **porte-avions ennemi** (pont noir à tête de mort) et sa flotte. Tombé à l'eau, on **nage** (plus lentement) ; les méchants nagent aussi, montent par les rampes, et certains arrivent directement en hélicoptère, en avion de chasse, en croiseur ou en sous-marin. Un engin ennemi dont on fait sauter le pilote reste sur place : on peut le récupérer.
 - **Vague de départ** au choix sur l'écran d'accueil.
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
-  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**B plonge, A remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
-  Engins volants : **Saut (A, Espace) monte, Recharger (B, R) descend** ; en vol, Ramasser descend aussi, et X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
+  Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) ou X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
 - **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
@@ -91,8 +91,11 @@ Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mi
 | Sauter / jetpack / monter (hélicoptère) | Espace | A |
 | Tirer | F, J, clic gauche | gâchette (réglable) |
 | Changer d'arme | Tab, C, clic droit | réglable |
-| Recharger / descendre (hélicoptère) | R | réglable |
-| Ramasser / monter dans un véhicule / en sortir | E | B |
+| Recharger / descendre (engin volant) | R | C bas |
+| Monter en vol | Espace | A ou C haut |
+| Pas de côté | A/D (souris capturée) | C gauche / C droite |
+| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Monter dans un véhicule / en sortir (en vol : parachute) | E | B |
 | Demi-tour | X | réglable |
 | Vue 1re personne | V | C-haut |
 | Pause | Échap, P | Start |

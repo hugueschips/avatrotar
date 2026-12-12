@@ -16,8 +16,10 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Sauter, voler en jetpack (maintenu) | A | Espace |
 | Tirer | Z / gâchette | F ou clic gauche |
 | Changer d'arme | R | Tab, clic droit ou molette |
-| Recharger | B | R |
-| Ramasser, monter / descendre d'un véhicule | bouton C | E |
+| Pas de côté | C gauche / C droite | A/D (souris capturée) |
+| Recharger | C bas | R |
+| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Monter / descendre d'un véhicule (en vol : parachute) | B | E |
 | Demi-tour | L | X |
 | Pause | Start | P ou Échap |
 
@@ -32,7 +34,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
-- **Hélicoptère** : Saut = monter, Recharger = descendre, Ramasser = sauter en parachute.
+- **Engins volants** : A ou C haut = monter, C bas = descendre, B = sauter en parachute.
 - **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
 - **Règle à deux** : tirer sur son copain le rapetisse pendant 5 secondes.
 
