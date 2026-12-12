@@ -66,7 +66,6 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 | Le Héros | héros | `hero` | le-heros |
 | Tinchibald (dessiné de dos) | héros | `h2` | tinchibald |
 | Zigotoman | héros | `h3` | zigotoman |
-| Capitaine Crayon, Lulu Fusée | héros dessinés par le code (pas des enfants) | — | — |
 | Le Méchant Piquant | méchant | `villain` | le-mechant-piquant |
 | Dents-de-Scie | méchant | `v3` | dents-de-scie |
 | Grand Zigoto | méchant | `v4` | grand-zigoto |
