@@ -6,7 +6,7 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 
 - Ouvrir `index.html` dans **Chrome** : ça marche hors ligne, Three.js est inclus dans `lib/`.
 - Ou, depuis le dossier : `make run` l'ouvre directement dans **Brave Browser** (`make run-unique` pour le fichier unique, `make build` pour le reconstruire, `make test` pour les tests).
-- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois (il demande aussi B et les 4 boutons C).
+- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois (il demande aussi B, R pour la vue, L pour changer d'arme et les 4 boutons C).
 - Pas de compilation, pas de serveur : c'est du HTML/JS simple.
 
 ## Commandes
@@ -15,18 +15,22 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 |---|---|---|
 | Avancer, reculer, tourner | stick | ZQSD ou flèches (souris pour tourner après un clic sur le jeu) |
 | Sauter, voler en jetpack (maintenu) | A | Espace |
-| Tirer | Z / gâchette | F ou clic gauche |
-| Changer d'arme | R | Tab, clic droit ou molette |
+| Tirer (et les missiles) | Z / gâchette | F ou clic gauche |
+| Changer d'arme | L | Tab, clic droit ou molette |
+| Vue 1re / 3e personne (à pied seulement) | R | R ou V |
+| En 1re personne : lever / baisser la tête | C haut / C bas | souris (capturée) |
 | Pas de côté (1re et 3e personne) | C gauche / C droite | A/D (souris capturée) |
-| Vue 1re / 3e personne (à pied seulement) | C haut | V |
-| En vol : monter, descendre | C haut (ou A), C bas | Espace, R |
-| Recharger | C bas | R |
 | Prendre une arme, un jetpack | on passe dessus | on passe dessus |
 | Monter / descendre d'un véhicule (en vol : parachute) | B | E |
+| Avion : moteur | A (maintenu) | Espace |
+| Avion : monter / descendre | stick haut / stick bas (assiette) | flèche haut / bas |
+| Hélicoptère : monter / descendre | A ou C haut / C bas | Espace / Maj |
 | Pause | Start | P ou Échap |
+| Couper les bruits d'ambiance | — | M |
+
+Pas de bouton Recharger : on recharge tout seul quand le chargeur est vide.
 
 La manette **vibre** (réglage Oui / Non dans le menu) : à chaque tir, plus fort pour les grosses armes (roquettes, Lance-qui-pète, tomates, canon du char), quand on se fait toucher, pendant une grande chute, à l'atterrissage et tant que le jetpack souffle. À deux, chacun sent ses propres coups sur sa manette.
-| Couper les bruits d'ambiance | — | M |
 
 Dans les menus, le stick déplace le cadre bleu et A valide.
 
@@ -36,7 +40,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
-- **Engins volants** : A ou C haut = monter, C bas = descendre, B = sauter en parachute.
+- **Avions** : A = moteur, le stick règle l'assiette (haut : on monte, bas : on descend). **Hélicoptère** : A ou C haut monte, C bas descend. B = sauter en parachute.
 - **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
 - **Règle à deux** : tirer sur son copain le rapetisse pendant 5 secondes.
 
