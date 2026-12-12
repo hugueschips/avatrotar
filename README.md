@@ -5,7 +5,8 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 ## Jouer
 
 - Ouvrir `index.html` dans **Chrome** : ça marche hors ligne, Three.js est inclus dans `lib/`.
-- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois.
+- Ou, depuis le dossier : `make run` l'ouvre directement dans **Brave Browser** (`make run-unique` pour le fichier unique, `make build` pour le reconstruire, `make test` pour les tests).
+- Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois (il demande aussi B et les 4 boutons C).
 - Pas de compilation, pas de serveur : c'est du HTML/JS simple.
 
 ## Commandes
@@ -16,21 +17,26 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Sauter, voler en jetpack (maintenu) | A | Espace |
 | Tirer | Z / gâchette | F ou clic gauche |
 | Changer d'arme | R | Tab, clic droit ou molette |
-| Recharger | B | R |
-| Ramasser, monter / descendre d'un véhicule | bouton C | E |
-| Demi-tour | L | X |
+| Pas de côté (1re et 3e personne) | C gauche / C droite | A/D (souris capturée) |
+| Vue 1re / 3e personne (à pied seulement) | C haut | V |
+| En vol : monter, descendre | C haut (ou A), C bas | Espace, R |
+| Recharger | C bas | R |
+| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Monter / descendre d'un véhicule (en vol : parachute) | B | E |
 | Pause | Start | P ou Échap |
+
+La manette **vibre** (réglage Oui / Non dans le menu) : à chaque tir, plus fort pour les grosses armes (roquettes, Lance-qui-pète, tomates, canon du char), quand on se fait toucher, pendant une grande chute, à l'atterrissage et tant que le jetpack souffle. À deux, chacun sent ses propres coups sur sa manette.
 | Couper les bruits d'ambiance | — | M |
 
 Dans les menus, le stick déplace le cadre bleu et A valide.
 
 ## Ce qu'il y a dedans
 
-- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (manette en haut, clavier + souris en bas).
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
-- **Hélicoptère** : Saut = monter, Recharger = descendre, Ramasser = sauter en parachute.
+- **Engins volants** : A ou C haut = monter, C bas = descendre, B = sauter en parachute.
 - **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
 - **Règle à deux** : tirer sur son copain le rapetisse pendant 5 secondes.
 
@@ -58,7 +64,8 @@ REPRISE.md              note pour reprendre le projet (autre compte, autre ordin
 ```
 
 Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
-Pour vérifier que rien n'est cassé : `python3 outils/tester.py`. Détails dans `REPRISE.md`.
+Pour vérifier que rien n'est cassé : `python3 outils/tester.py`.
+Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Vibrations : `python3 outils/tester_vibrations.py`. Détails dans `REPRISE.md`.
 
 ## À savoir
 

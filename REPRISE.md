@@ -32,7 +32,7 @@ Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout 
 Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluetooth **Retro Fighters Brawler64** (style N64) ou au clavier et à la souris.
 
 - **Jouer** : ouvrir `index.html` (dossier complet), ou `Les-Gribouilleurs.html` (un seul fichier qui marche hors ligne).
-- **Modes** : 1 joueur, ou 2 joueurs en écran coupé à l'horizontale (en haut la manette, en bas le clavier et la souris), en coopération.
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé à l'horizontale (en haut la 1re manette, en bas la 2e manette ; s'il n'y a qu'une manette, le joueur 2 joue au clavier et à la souris), en coopération. Les deux manettes partagent le même réglage ; les menus répondent aux deux. Code : `getPads`, `readPad`, entrées `inPad` (joueur 1), `inP2` (2e manette + clavier), `inPads` (menus).
   Tirer sur son copain le fait rapetisser pendant 5 s. Tirer sur les méchants **ne fait plus grandir** : c'est retiré à la demande.
 - **Difficulté** : Facile, Normal, Invincible (aucun dégât, munitions illimitées).
 - **Mondes** :
@@ -43,12 +43,13 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - bataille navale : **rien que de l'eau, sans bord** (on ressort de l'autre côté), vagues et mouettes. On part sur le pont de **notre porte-avions** (avions de chasse, hélicoptères, 4 lance-missiles, rampes pour remonter depuis l'eau) ; à côté, nos **croiseurs** et **sous-marins**. Au loin, le **porte-avions ennemi** (pont noir à tête de mort) et sa flotte. Tombé à l'eau, on **nage** (plus lentement) ; les méchants nagent aussi, montent par les rampes, et certains arrivent directement en hélicoptère, en avion de chasse, en croiseur ou en sous-marin. Un engin ennemi dont on fait sauter le pilote reste sur place : on peut le récupérer.
 - **Vague de départ** au choix sur l'écran d'accueil.
 - **Véhicules** : char d'assaut, 4x4, quad, motoneige, hélicoptère à missiles, bombardier (il faut rouler pour décoller ; Tir lâche des bombes),
-  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**B plonge, A remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
-  Engins volants : **Saut (A, Espace) monte, Recharger (B, R) descend** ; en vol, Ramasser descend aussi, et X saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+  avion de chasse (rouler pour décoller, missiles à tête chercheuse), croiseur (tourelle qui vise toute seule, missiles ; Saut = corne de brume), sous-marin (**C bas plonge, A ou C haut remonte**, Tir = torpilles ; sous l'eau, les méchants ne peuvent pas le toucher), lance-missiles fixe (on tourne pour viser).
+  Engins volants : **A ou C haut (Espace) monte, C bas (R) descend** ; en vol, B (E) saute en parachute. Les véhicules au sol suivent les rampes et les étages.
+- **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
 - **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
-- **Vue à la 1re personne** façon GoldenEye : touche V, ou C-haut sur la manette.
+- **Vue à la 1re personne** façon GoldenEye : touche V, ou C haut sur la manette (à pied seulement).
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes`) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
@@ -56,7 +57,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - le jeu s'éteint à 20 h et se rallume à 7 h ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
-- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre.
+- **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut), Z (tir et missiles), R (changer d'arme), B (entrer / sortir d'un véhicule), C haut, C bas, C gauche, C droite, Start. Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut = vue à pied / monter en vol, C bas = recharger à pied / descendre en vol, C gauche / C droite = pas chassés.
 
 ### Personnages
 
@@ -89,10 +90,12 @@ Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mi
 | Sauter / jetpack / monter (hélicoptère) | Espace | A |
 | Tirer | F, J, clic gauche | gâchette (réglable) |
 | Changer d'arme | Tab, C, clic droit | réglable |
-| Recharger / descendre (hélicoptère) | R | réglable |
-| Ramasser / monter dans un véhicule / en sortir | E | B |
-| Demi-tour | X | réglable |
-| Vue 1re personne | V | C-haut |
+| Recharger / descendre (engin volant) | R | C bas |
+| Monter en vol | Espace | A ou C haut |
+| Pas de côté | A/D (souris capturée) | C gauche / C droite |
+| Prendre une arme, un jetpack | on passe dessus | on passe dessus |
+| Monter dans un véhicule / en sortir (en vol : parachute) | E | B |
+| Vue 1re / 3e personne (à pied seulement, pas dans un véhicule) | V | C haut |
 | Pause | Échap, P | Start |
 | Couper le son | M | — |
 
@@ -209,8 +212,10 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 
 | Commande | Ce qu'elle fait |
 |---|---|
+| `make run` | ouvre `index.html` dans Brave Browser (`make run-unique` : le fichier unique ; `make build`, `make test` : raccourcis des deux lignes suivantes) |
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
 | `python3 outils/tester.py` | lance chaque monde (dont `mer`, la bataille navale) dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
+| `python3 outils/tester_vibrations.py` | vérifie les vibrations avec de fausses manettes (tirs, coups, chute, atterrissage, jetpack, 2 joueurs) |
 | `python3 outils/decouper_dessin.py photo.jpg nom` | découpe un dessin comme l'Atelier, et l'enregistre dans `dessins/` |
 | `python3 outils/isoler_dessin.py photo.jpg nom X Y` | pour les photos difficiles (ombre, plusieurs personnages, feutre gris) : isole le personnage par son contour et garde ses couleurs (il faut aussi `pip install numpy scipy`) |
 
@@ -250,7 +255,6 @@ Un dessin qui doit rester se met dans le dépôt (section 5).
 
 **Pistes possibles :**
 - des boss ;
-- un mode 2 joueurs avec deux manettes ;
 - les vrais bruits des enfants enregistrés au micro ;
 - une version télé.
 
