@@ -36,9 +36,9 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   Tirer sur son copain le fait rapetisser pendant 5 s. Tirer sur les méchants **ne fait plus grandir** : c'est retiré à la demande.
 - **Difficulté** : Facile, Normal, Invincible (aucun dégât, munitions illimitées).
 - **Mondes** :
-  - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars) ;
-  - désert, plus grand, avec des 4x4 pour les courses-poursuites ;
-  - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères ;
+  - jungle amazonienne avec une base militaire cachée (tour de guet, bunkers, chars), **sans bord** : la forêt remplit un carreau de 144 m qui se répète (on y entre, on ressort de l'autre côté) ;
+  - désert, plus grand, avec des 4x4 pour les courses-poursuites, **sans bord** (carreau de 220 m : dunes, mesas où l'on peut se poser, rochers, petites oasis) ;
+  - banquise : lac gelé qui glisse, grotte et tunnels de glace, tremplins, motoneiges, hélicoptères, **sans bord** (carreau de 210 m : montagnes, congères, forêt de sapins) ;
   - ville : **sans bord** (8 x 8 pâtés qui se répètent : on ressort de l'autre côté, impression d'infini), rues, immeubles à étages ouverts (escalier intérieur jusqu'au toit, héliport sur la tour de 5 étages), **parkings à rampes** où l'on monte en véhicule jusqu'au toit, tremplins dans les rues, parcs, maisons, piste d'aviation, chars, 4x4, quads, hélicoptères, bombardiers ;
   - bataille navale : **rien que de l'eau, sans bord** (on ressort de l'autre côté), vagues et mouettes. On part sur le pont de **notre porte-avions** (avions de chasse, hélicoptères, 4 lance-missiles, rampes pour remonter depuis l'eau) ; à côté, nos **croiseurs** et **sous-marins**. Au loin, le **porte-avions ennemi** (pont noir à tête de mort) et sa flotte. Tombé à l'eau, on **nage** (plus lentement) ; les méchants nagent aussi, montent par les rampes, et certains arrivent directement en hélicoptère, en avion de chasse, en croiseur ou en sous-marin. Un engin ennemi dont on fait sauter le pilote reste sur place : on peut le récupérer.
 - **Vague de départ** au choix sur l'écran d'accueil.
@@ -265,3 +265,10 @@ Un dessin qui doit rester se met dans le dépôt (section 5).
 ## 9. Message de départ pour un nouveau compte Claude
 
 > Je reprends un jeu vidéo fait avec mes enfants : « Les Gribouilleurs » (dépôt GitHub hugueschips/avatrotar). Lis REPRISE.md : tout y est expliqué (règles du jeu, plan du code, règles de travail, outils). Le code est dans le dossier relié (ou sur GitHub). À chaque modification : change js/jeu.js, reconstruis le fichier unique avec outils/fichier_unique.py, teste avec outils/tester.py, publie Les-Gribouilleurs.html comme page, et prépare un commit. On joue sur Mac avec une manette Retro Fighters Brawler64. Prochaine demande : …
+
+### Mondes sans bord (tous les mondes)
+
+Chaque monde est un carreau (`W.arena` = demi-largeur, `W.wrap:true`) qui se répète : `wrapP` fait ressortir de l'autre côté, `wrapD` mesure les distances par le plus court chemin.
+À l'affichage, `wrapView` pose chaque objet fixe (`W.stat`, fait par `wrapStat`) à sa copie la plus proche du joueur ; le sol et les chemins suivent le joueur (`follow`).
+Les arbres, rochers, plantes instanciés sont rangés par case (`INST_CELL`) pour être posés et cachés hors écran case par case.
+La caméra ne voit pas plus loin que le brouillard (`far` = 1,2 × `ff` de `W_CFG`) : c'est ce qui garde le mode 4 joueurs fluide. Pas d'obstacle sur le raccord du carreau.

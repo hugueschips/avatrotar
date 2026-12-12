@@ -38,7 +38,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 
 - **Modes** : 1 joueur, 4 joueurs en écran coupé en 4 (une manette chacun), ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
-- **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
+- **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins). Tous les mondes sont **sans bord** : on ressort de l'autre côté, la carte paraît infinie.
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
 - **Avions** : A = moteur, le stick règle l'assiette (haut : on monte, bas : on descend). **Hélicoptère** : A ou C haut monte, C bas descend. B = sauter en parachute.
 - **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, Balles explosives, Mitrailleuse laser, et d'autres.
