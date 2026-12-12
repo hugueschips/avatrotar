@@ -1,9 +1,9 @@
 /* Les Gribouilleurs — tout le jeu (Three.js r128). */
 {
 const $=s=>document.querySelector(s);
-const hudEl1=document.getElementById('hud1'),hudEl2=hudEl1.cloneNode(true);hudEl2.id='hud2';hudEl1.after(hudEl2);
+const hudEl1=document.getElementById('hud1'),hudEls=[hudEl1];for(let i=2;i<=4;i++){const e=hudEl1.cloneNode(true);e.id='hud'+i;hudEls[hudEls.length-1].after(e);hudEls.push(e)}
 function mkHud(el){const q=c=>el.querySelector('.'+c);return{el,hearts:q('hearts'),score:q('score'),reticle:q('reticle'),prompt:q('prompt'),banner:q('banner'),tag:q('tag'),wname:q('wname'),wammo:q('wammo'),rbar:el.querySelector('.rbar i'),winv:q('winv'),wimg:q('wimg'),hurt:q('hurt'),fuel:q('fuel'),fuelBar:el.querySelector('.fuel i')}}
-const huds=[mkHud(hudEl1),mkHud(hudEl2)];const HUD=()=>player?player.hud:huds[0];
+const huds=hudEls.map(mkHud);const HUD=()=>player?player.hud:huds[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a), pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -51,7 +51,7 @@ function loadChars(){
  const defs=DEF.map(d=>{if(d.src)return Promise.all([loadImg(d.src),d.side?loadImg(d.side):null]).then(([c,sc])=>c&&{id:d.id,name:d.name,role:d.role,back:!!d.back,gum:!!d.gum,roll:!!d.roll,sideCanvas:sc||null,canvas:c,url:d.src,custom:false,kid:true});const c=mk(256,400);d.draw(c.getContext('2d'));return Promise.resolve({id:d.id,name:d.name,role:d.role,canvas:c,url:c.toDataURL(),custom:false})});
  const saved=store.get('grib.chars',[]).map(s2=>loadImg(s2.url).then(c=>c&&{id:s2.id,name:s2.name,role:s2.role,url:s2.url,canvas:c,custom:true}));
  const weps=Promise.all([loadImg(KID.prout),loadImg(KID.sabre)]).then(([a,b])=>{wImg.prout=a;wImg.sabre=b});
- return Promise.all([Promise.all(defs),Promise.all(saved),weps]).then(([a,b])=>{chars=a.concat(b).filter(Boolean);const H=heroes();if(H.length){if(!H.some(c=>c.id===heroId))heroId=H[0].id;if(!H.some(c=>c.id===hero2Id))hero2Id=(H[1]||H[0]).id}});
+ return Promise.all([Promise.all(defs),Promise.all(saved),weps]).then(([a,b])=>{chars=a.concat(b).filter(Boolean);const H=heroes();if(H.length){if(!H.some(c=>c.id===heroId))heroId=H[0].id;if(!H.some(c=>c.id===hero2Id))hero2Id=(H[1]||H[0]).id;if(!H.some(c=>c.id===hero3Id))hero3Id=(H[2]||H[0]).id;if(!H.some(c=>c.id===hero4Id))hero4Id=(H[3]||H[1]||H[0]).id}});
 }
 const saveChars=()=>store.set('grib.chars',chars.filter(c=>c.custom).map(c=>({id:c.id,name:c.name,role:c.role,url:c.url})));
 const heroes=()=>chars.filter(c=>c.role==='hero'), villains=()=>chars.filter(c=>c.role==='villain');
@@ -103,7 +103,7 @@ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#view').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#a9bba3');scene.fog=new THREE.Fog('#93a88d',22,85);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(0,8,-20);const camera2=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(0,8,-20);const camera2=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300),camera3=camera2.clone(),camera4=camera2.clone();const cams=[camera,camera2,camera3,camera4];
 const hemi=new THREE.HemisphereLight('#d8ead0','#3a4526',.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#ffe7b5',1.15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:130});sun.shadow.bias=-.0006;scene.add(sun,sun.target);
@@ -401,9 +401,9 @@ let padMap=Object.assign(JSON.parse(JSON.stringify(DEFMAP)),store.get('grib.map'
 {const old=store.get('grib.map',null);if(old&&!old.v2){padMap.pickup=(old.reload&&old.reload.length?old.reload:DEFMAP.pickup).slice();padMap.reload=[{a:3,s:1}];padMap.v2=1;store.set('grib.map',padMap)}}
 /* Boutons C devenus 4 actions réglables (C haut/bas/gauche/droite) : on complète un ancien réglage avec les valeurs d'usine. */
 {const st=store.get('grib.map',null);if(st&&!st.v3){for(const k of ['cup','cdown','cleft','cright'])if(!(st[k]&&st[k].length))padMap[k]=USINE[k].slice();padMap.reload=(padMap.reload||[]).filter(e=>typeof e==='number');delete padMap.uturn;padMap.v3=1;store.set('grib.map',padMap)}}
-const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,cy:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
+const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,cy:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inP3=mkIn(),inP4=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
 function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.strafe=clamp(st,-1,1);o.look=lk;for(const a of ACTIONS){const d=!!act[a];o.pressed[a]=d&&!o.prev[a];o.held[a]=d;o.prev[a]=d}}
-/* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2 */
+/* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2, etc. (jusqu'à 4) */
 function getPads(){const ps=navigator.getGamepads?navigator.getGamepads():[];const a=[];for(const p of ps)if(p&&p.connected)a.push(p);return a.sort((x,y)=>x.index-y.index)}
 function getPad(){return getPads()[0]||null}
 function entryDown(gp,e){if(typeof e==='number'){const b=gp.buttons[e];return!!b&&(b.pressed||b.value>.5)}return(gp.axes[e.a]||0)*e.s>.5}
@@ -413,11 +413,13 @@ function pollInput(){
  if(locked){if(keys.KeyD)ks+=1;if(keys.KeyA)ks-=1}else{if(keys.KeyD)kt+=1;if(keys.KeyA)kt-=1}
  const look=mouseDX*.0026;mouseDX=0;
  const ka={};for(const a of ACTIONS)ka[a]=KB[a].some(k=>keys[k]);if(wheelSw){ka.switch=true;wheelSw=false}
- const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,s:0,c:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none;
+ const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,s:0,c:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none,r3=rd[2]||none,r4=rd[3]||none;
  const or=(...l)=>{const o={};for(const a of ACTIONS)o[a]=l.some(x=>x[a]);return o};
  setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,r1.f,r1.t,r1.s,0,r1.a);setIn(inPad2,r2.f,r2.t,r2.s,0,r2.a);
  // joueur 2 : 2e manette + clavier/souris ; menus : toutes les manettes ; à 1 joueur : tout
  setIn(inP2,kf+r2.f,kt+r2.t,ks+r2.s,look,or(ka,r2.a));
+ // à 4 : joueurs 3 et 4 sur les 3e et 4e manettes
+ setIn(inP3,r3.f,r3.t,r3.s,0,r3.a);setIn(inP4,r4.f,r4.t,r4.s,0,r4.a);inP3.cy=r3.c;inP4.cy=r4.c;inP3.lookY=0;inP4.lookY=0;
  const sf=rd.reduce((v,r)=>v+r.f,0),st=rd.reduce((v,r)=>v+r.t,0),ss=rd.reduce((v,r)=>v+r.s,0),sc=rd.reduce((v,r)=>v+r.c,0),aP=or(...rd.map(r=>r.a));
  setIn(inPads,sf,st,ss,0,aP);setIn(inAll,kf+sf,kt+st,ks+ss,look,or(ka,aP));
  // C haut / C bas de chaque manette (monter / descendre en vol)
@@ -440,7 +442,7 @@ addEventListener('wheel',()=>{if(state==='play')wheelSw=true},{passive:true});
 addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
 let padSeen='';
 function padChip(){const ps=getPads(),gp=ps[0]||null,chip=$('#chip');const id=ps.map(p=>p.index+p.id).join('|');if(id===padSeen)return;padSeen=id;
- if(ps.length>1)chip.textContent='2 manettes : la 1re pour le joueur 1, la 2e pour le joueur 2';
+ if(ps.length>1)chip.textContent=ps.length+' manettes : la 1re pour le joueur 1, la 2e pour le joueur 2'+(ps.length>2?', etc.':'');
  else if(gp){chip.textContent='Manette : '+gp.id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!MAISON&&!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
  else chip.textContent='Pas de manette : allume-la et appuie sur un bouton';
  $('#padName').textContent=gp?('Manette trouvée : '+gp.id+(ps.length>1?' (+ '+(ps.length-1)+' autre, même réglage)':'')):'Aucune manette. Allume-la et appuie sur un bouton.'}
@@ -464,7 +466,7 @@ function vibStop(){for(const gp of(navigator.getGamepads?navigator.getGamepads()
 function vibShot(P,w){const v=VIBW[w];if(v)vib(P,v[0],v[1],v[2]);else{const d=WD[w]||{};const p=Math.min(1,((d.dmg||1)*(d.count||1)+(d.splash||0))/9);vib(P,p*.8,.2+p*.4,50+p*150)}}
 
 /* ---------------- jeu ---------------- */
-let state='menu',player=null,players=[],mode=store.get('grib.mode',1),hero2Id=store.get('grib.hero4','k1'),curShooter=null,bots=[],shots=[],items=[],spots=[],wave=0,score=0,waveT=0,spawnQ=0,shake=0,menuT=0;
+let state='menu',player=null,players=[],mode=store.get('grib.mode',1),hero2Id=store.get('grib.hero4','k1'),hero3Id=store.get('grib.hero5','k1'),hero4Id=store.get('grib.hero6','k1'),curShooter=null,bots=[],shots=[],items=[],spots=[],wave=0,score=0,waveT=0,spawnQ=0,shake=0,menuT=0;
 let P0={x:0,z:-13};
 let spawnPts=[[-25,-25],[25,-25],[-25,25],[25,25],[0,-27],[0,27],[-27,8],[27,-8]];
 const spotDefs_old=[{x:5,z:-16,w:'explo'},{x:-5,z:-16,w:'lqp'},{x:-22,z:-5,w:'eau'},{x:22,z:5,w:'confettis'},{x:0,z:0,y:1.2,w:'lqp'},{x:-20,z:20,y:1.8,w:'tomates'},{x:20,z:-20,y:1.8,w:'explo'}];
@@ -486,7 +488,7 @@ function newPlayer(idx,hid,x){
  const ch=chars.find(c=>c.id===hid)||heroes()[0];
  const F=buildFigure(ch,1.75),gun=weaponModel('prout');F.group.add(gun);
  const D=DIFF[diff];
- const P={idx,F,gun,gunId:'prout',pos:new THREE.Vector3((P0.x||0)+x,P0.y||0,P0.z),vy:0,yaw:0,onGround:true,coy:0,hp:D.hp,maxHp:D.hp,inv:['prout','sabre','grenades'],cur:'prout',ammo:{prout:{mag:8,res:Infinity},sabre:{mag:Infinity,res:Infinity},grenades:{mag:3,res:3}},swing:0,fps:false,pitch:0,flashT:0,vis:true,vmG:null,gumT:0,gumMesh:null,jet:false,fuel:0,jsT:0,fireT:0,reloadT:0,turnT:0,turnFrom:0,inv0:0,walk:0,squash:0,recoil:0,size:1,sizeT:1,sizeTimer:0,ko:0,hud:huds[idx],cam:idx?camera2:camera,camLook:new THREE.Vector3(),in:mode===2?(idx?inP2:inPad):inAll};
+ const P={idx,F,gun,gunId:'prout',pos:new THREE.Vector3((P0.x||0)+x,P0.y||0,P0.z),vy:0,yaw:0,onGround:true,coy:0,hp:D.hp,maxHp:D.hp,inv:['prout','sabre','grenades'],cur:'prout',ammo:{prout:{mag:8,res:Infinity},sabre:{mag:Infinity,res:Infinity},grenades:{mag:3,res:3}},swing:0,fps:false,pitch:0,flashT:0,vis:true,vmG:null,gumT:0,gumMesh:null,jet:false,fuel:0,jsT:0,fireT:0,reloadT:0,turnT:0,turnFrom:0,inv0:0,walk:0,squash:0,recoil:0,size:1,sizeT:1,sizeTimer:0,ko:0,hud:huds[idx],cam:cams[idx],camLook:new THREE.Vector3(),in:mode>1?[inPad,inP2,inP3,inP4][idx]:inAll};
  player=P;placeGun();return P;
 }
 function nearestPlayer(p){let best=null,bd=1e9;for(const Q of players){if(Q.ko>0)continue;const d=Math.hypot(wrapD(Q.pos.x-p.x),wrapD(Q.pos.z-p.z));if(d<bd){bd=d;best=Q}}return best||players[0]}
@@ -507,8 +509,8 @@ function startGame(){
  audioOn();setWorld(curWorld);clearFX();resetTanks();for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const it of items)scene.remove(it.m);items=[];
  for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;
  for(const b of startCrates)reviveBox(b);makeSpots();
- players=mode===2?[newPlayer(0,heroId,-1.6),newPlayer(1,hero2Id,1.6)]:[newPlayer(0,heroId,0)];player=players[0];input=inAll;document.body.classList.toggle('duo',players.length>1);
- huds[0].tag.textContent='Joueur 1 · manette';huds[1].tag.textContent=getPads().length>1?'Joueur 2 · 2e manette':'Joueur 2 · clavier + souris (clique pour viser)';
+ players=mode===4?[newPlayer(0,heroId,-2.4),newPlayer(1,hero2Id,-.8),newPlayer(2,hero3Id,.8),newPlayer(3,hero4Id,2.4)]:mode===2?[newPlayer(0,heroId,-1.6),newPlayer(1,hero2Id,1.6)]:[newPlayer(0,heroId,0)];player=players[0];input=inAll;document.body.classList.toggle('duo',players.length>1);document.body.classList.toggle('quad',players.length>2);
+ {const n=getPads().length;huds[0].tag.textContent='Joueur 1 · manette';huds[1].tag.textContent=n>1?'Joueur 2 · 2e manette':'Joueur 2 · clavier + souris (clique pour viser)';huds[2].tag.textContent='Joueur 3 · 3e manette'+(n>2?'':' (pas branchée)');huds[3].tag.textContent='Joueur 4 · 4e manette'+(n>3?'':' (pas branchée)')}
  villQ=[];villQdone=false;playT=0;wave=startWave-1;score=0;spawnQ=0;waveT=1.2;
  for(const Q of players){player=Q;const c=camGoal();Q.cam.position.copy(c.pos);Q.camLook.copy(c.look)}player=players[0];
  setState('play');for(const Q of players)renderHearts(Q);
@@ -1262,7 +1264,7 @@ buildSea();
 window.__veh=()=>tanks.map(t=>[t.kind,+t.pos.x.toFixed(1),+t.pos.y.toFixed(1),+t.pos.z.toFixed(1),!!t.driver,!!t.bot,t.hp]);window.__vehTP=(x,z,yaw)=>{const t=player&&player.tank;if(t){t.pos.x=x;t.pos.z=z;if(yaw!=null)t.yaw=yaw;t.vx=t.vz=0}};window.__para=()=>players.map(P=>[!!P.para,+P.pos.y.toFixed(1)]);window.__spawn=n=>{const ch=chars.find(c=>c.name===n);if(ch)spawnBot(ch)};window.__nulos=()=>bots.filter(b=>!b.dead&&b.ch.roll).map(b=>[+b.pos.x.toFixed(1),+b.pos.z.toFixed(1),!!b.roll]);window.__boardHeli=()=>{const b=bots.find(b=>!b.dead&&!b.tank),t=tanks.find(t=>t.kind==='heli'&&!t.bot&&!t.driver);if(b&&t){if(b.goTank){b.goTank.res=null;b.goTank=null}b.pos.copy(t.pos);boardTank(b,t)}};
 const W_CFG={jungle:{sky:'#a9bba3',fog:'#93a88d',fn:22,ff:85,hemi:['#d8ead0','#3a4526',.85],sun:['#ffe7b5',1.15]},snow:{sky:'#cfdce8',fog:'#dfe8f0',fn:35,ff:140,hemi:['#ffffff','#9fb4c8',1.0],sun:['#fff6ea',1.3]},ville:{sky:'#c8d2db',fog:'#c8d2db',fn:30,ff:100,hemi:['#f2f4f8','#6b6f75',.95],sun:['#fff3e0',1.35]},mer:{sky:'#9ec9e6',fog:'#b4d2e6',fn:40,ff:118,hemi:['#eaf4ff','#2f6f96',1.0],sun:['#fff4e0',1.4]},desert:{sky:'#bcd3e6',fog:'#e3cfa3',fn:45,ff:150,hemi:['#fff4de','#b08850',.95],sun:['#fff0d0',1.45]}};
 let curWorld=store.get('grib.world','jungle'),muted=false;
-function setWorld(n){curWorld=n==='desert'||n==='snow'||n==='ville'||n==='mer'?n:'jungle';const W=curWorld==='desert'?W2:curWorld==='snow'?W3:curWorld==='ville'?W4:curWorld==='mer'?W5:W1,C=W_CFG[curWorld];W1.group.visible=W===W1;W2.group.visible=W===W2;W3.group.visible=W===W3;W4.group.visible=W===W4;W5.group.visible=W===W5;boxes=W.boxes;tanks=W.tanks;startCrates=W.startCrates;spotDefs=W.spots;spawnPts=W.spawns;P0=W.start;ARENA=W.arena;WRAP=W.wrap?2*W.arena:0;camera.far=camera2.far=W.wrap?140:300;camera.updateProjectionMatrix();camera2.updateProjectionMatrix();
+function setWorld(n){curWorld=n==='desert'||n==='snow'||n==='ville'||n==='mer'?n:'jungle';const W=curWorld==='desert'?W2:curWorld==='snow'?W3:curWorld==='ville'?W4:curWorld==='mer'?W5:W1,C=W_CFG[curWorld];W1.group.visible=W===W1;W2.group.visible=W===W2;W3.group.visible=W===W3;W4.group.visible=W===W4;W5.group.visible=W===W5;boxes=W.boxes;tanks=W.tanks;startCrates=W.startCrates;spotDefs=W.spots;spawnPts=W.spawns;P0=W.start;ARENA=W.arena;WRAP=W.wrap?2*W.arena:0;for(const c of cams){c.far=W.wrap?140:300;c.updateProjectionMatrix()}
  scene.background.set(C.sky);scene.fog.color.set(C.fog);scene.fog.near=C.fn;scene.fog.far=C.ff;hemi.color.set(C.hemi[0]);hemi.groundColor.set(C.hemi[1]);hemi.intensity=C.hemi[2];sun.color.set(C.sun[0]);sun.intensity=C.sun[1];ambience()}
 function ambience(){if(window.__jg)__jg.gain.value=(!muted&&curWorld==='jungle')?.05:0;if(window.__wg)__wg.gain.value=(!muted&&(curWorld==='desert'||curWorld==='snow'||curWorld==='ville'||curWorld==='mer'))?.07:0}
 setWorld(curWorld);
@@ -1396,11 +1398,13 @@ function renderHearts(P){P=P||player;const el=P.hud.hearts;if(P.ko>0){el.innerHT
 let banT=0;function banner(t,small){for(const h of huds){const el=h.banner;el.textContent=t;el.style.fontSize=small?'clamp(22px,3.5vw,38px)':'';el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}}
 function setState(s){state=s;if(s!=='play')vibStop();setNav(null);if(s!=='play'&&eng)eng.g.gain.value=0;for(const sc of document.querySelectorAll('.screen'))sc.hidden=sc.id!==s;document.body.classList.toggle('playing',s==='play'||s==='pause'||s==='over'||s==='turn'||(s==='rest'&&players.length>0));if(s==='menu')renderMenu();if(s==='atelier')renderAtelier();if(s==='remap')remapIdle();if(s!=='play')for(const h of huds)h.prompt.textContent='';if(s!=='play'){try{document.exitPointerLock()}catch(e){}}}
 function cardHTML(c,sel,del){return`<button class="pick${sel?' on':''}" data-id="${esc(c.id)}"><img src="${esc(c.url)}" alt=""><span>${esc(c.name)}</span>${del?`<i class="del" data-del="${esc(c.id)}">Supprimer</i>`:''}</button>`}
-function renderMenu(){for(const b of document.querySelectorAll('[data-vib]'))b.classList.toggle('on',(b.dataset.vib==='1')===vibOn);for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;$('#p2box').hidden=mode!==2;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode===2?'Joueur 1 (1re manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
+function renderMenu(){for(const b of document.querySelectorAll('[data-vib]'))b.classList.toggle('on',(b.dataset.vib==='1')===vibOn);for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero3Id))hero3Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero4Id))hero4Id=heroes()[0].id;$('#p2box').hidden=mode<2;$('#p3box').hidden=$('#p4box').hidden=mode<4;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');$('#heroPick3').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero3Id)).join('');$('#heroPick4').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero4Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode>1?'Joueur 1 (1re manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
 let menuFig=null;function showMenuHero(){if(menuFig)disposeFigure(menuFig);const ch=chars.find(c=>c.id===heroId);menuFig=buildFigure(ch,1.75);menuFig.group.position.set(0,1.2,-2)}
 function pickHero(id){heroId=id;store.set('grib.hero3',id);renderMenu()}
 $('#heroPick').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)pickHero(b.dataset.id)});
 $('#heroPick2').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b){hero2Id=b.dataset.id;store.set('grib.hero4',hero2Id);renderMenu()}});
+$('#heroPick3').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b){hero3Id=b.dataset.id;store.set('grib.hero5',hero3Id);renderMenu()}});
+$('#heroPick4').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b){hero4Id=b.dataset.id;store.set('grib.hero6',hero4Id);renderMenu()}});
 for(const b of document.querySelectorAll('[data-world]'))b.onclick=()=>{setWorld(b.dataset.world);store.set('grib.world',curWorld);renderMenu()};
 $('#wMinus').onclick=()=>{startWave=Math.max(1,startWave-1);store.set('grib.wave',startWave);renderMenu()};$('#wPlus').onclick=()=>{startWave=Math.min(20,startWave+1);store.set('grib.wave',startWave);renderMenu()};
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=+b.dataset.mode;store.set('grib.mode',mode);renderMenu()};
@@ -1410,7 +1414,7 @@ $('#bPlay').onclick=()=>{if(menuFig){disposeFigure(menuFig);menuFig=null}startGa
 $('#bAtelier').onclick=()=>setState('atelier');$('#bRemap').onclick=()=>setState('remap');
 $('#bResume').onclick=()=>setState('play');$('#bQuit').onclick=$('#bMenu2').onclick=()=>{cleanupToMenu()};
 $('#bAgain').onclick=()=>startGame();
-function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo');setState('menu')}
+function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo','quad');setState('menu')}
 $('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Recharger / C bas / R','recharger'],['Passer dessus','prendre une arme ou un jetpack par terre'],['C gauche / C droite','pas de côté'],['Changer / Tab','changer d\'arme'],['B / E','monter dans un véhicule ou en sortir (en vol : parachute)'],['C haut / C bas en vol','monter, descendre'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / V ou C haut','vue à la 1re personne, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 
 /* ---------------- atelier ---------------- */
@@ -1528,7 +1532,7 @@ function wrapView(P){const SW=curWorld==='ville'?W4:curWorld==='mer'?W5:null;if(
 function wrapBack(){for(let i=0;i<_wrapMv.length;i+=3){const o=_wrapMv[i];o.position.x-=_wrapMv[i+1];o.position.z-=_wrapMv[i+2]}_wrapMv.length=0}
 function renderAll(){const W=innerWidth,H=innerHeight,split=players.length>1&&(state==='play'||state==='pause'||state==='over'||state==='turn'||state==='rest'||state==='night');
  if(!split){setAspect(camera,W/H);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);if(players.length&&state!=='menu'&&state!=='atelier'&&state!=='remap')sunAt(players[0]);figVis(players[0]);if(players.length)wrapView(players[0]);seaView(camera);renderer.render(scene,camera);wrapBack();renderVM(players[0],camera);return}
- renderer.setScissorTest(true);for(let i=0;i<2;i++){const P=players[i],y=i===0?H/2:0;setAspect(P.cam,W/(H/2));renderer.setViewport(0,y,W,H/2);renderer.setScissor(0,y,W,H/2);sunAt(P);figVis(P);wrapView(P);seaView(P.cam);renderer.render(scene,P.cam);wrapBack();renderVM(P,P.cam)}renderer.setScissorTest(false)}
+ renderer.setScissorTest(true);const Q4=players.length>2,w=Q4?W/2:W,h=H/2;for(let i=0;i<players.length;i++){const P=players[i],x=Q4&&i%2?W/2:0,y=(Q4?i<2:i===0)?H/2:0;setAspect(P.cam,w/h);renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);sunAt(P);figVis(P);wrapView(P);seaView(P.cam);renderer.render(scene,P.cam);wrapBack();renderVM(P,P.cam)}renderer.setScissorTest(false)}
 function updateBots0(dt){for(const b of bots){b.walk+=dt*6;animFig(b.F,b.walk,.6,0,true);b.F.pivot.position.y=Math.abs(Math.sin(b.walk))*.4}}
 function orbit(dt){const a=menuT*.18;camera.position.set(Math.sin(a)*9,4.2,Math.cos(a)*9-2);camera.lookAt(0,2.1,-2);if(menuFig){menuFig.group.rotation.y=Math.sin(menuT*.8)*.6;menuFig.pivot.position.y=Math.abs(Math.sin(menuT*3))*.15}
  sun.position.set(16,34,9);sun.target.position.set(0,0,0)}

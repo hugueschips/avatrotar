@@ -77,6 +77,11 @@ body.duo #hud1{bottom:50%}body.duo #hud2{top:50%}#hud2{display:none}body.duo.pla
 #divider{position:fixed;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#1d2340;display:none;z-index:2;pointer-events:none}body.duo.playing #divider{display:block}
 .tag{left:50%;top:12px;transform:translateX(-50%);font-size:14px;background:rgba(29,35,64,.6);padding:4px 12px;border-radius:12px;text-shadow:none;white-space:nowrap}body:not(.duo) .tag{display:none!important}
 body.duo #hud1 .banner,body.duo #hud2 .banner{top:20%;font-size:clamp(28px,5vw,54px)}
+#hud3,#hud4,#divider2{display:none}
+body.quad #hud1{right:50%;bottom:50%}body.quad #hud2{left:50%;top:0;bottom:50%}body.quad #hud3{left:0;right:50%;top:50%}body.quad #hud4{left:50%;top:50%}
+body.quad.playing #hud3,body.quad.playing #hud4{display:block}
+body.quad .hudset .hud{zoom:.72}body.quad .hudset .wcard{zoom:.55}body.quad .hudset .banner{font-size:clamp(20px,3.4vw,40px)}
+#divider2{position:fixed;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#1d2340;z-index:2;pointer-events:none}body.quad.playing #divider2{display:block}
 .tag{left:18px!important;top:54px!important;transform:none!important}
 body.playing .prompt:empty{display:none}
 .fuel{left:18px;top:88px;width:150px;height:12px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden}.fuel i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a2a,#ffd23f)}body.playing .fuel:not(.on){display:none}
