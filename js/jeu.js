@@ -437,9 +437,11 @@ const USINE={x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3
 const MAISON=null;
 const DEFMAP=Object.assign(JSON.parse(JSON.stringify(USINE)),MAISON||{});
 let padMap=Object.assign(JSON.parse(JSON.stringify(DEFMAP)),store.get('grib.map',{}));
-const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
+const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
 function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.strafe=clamp(st,-1,1);o.look=lk;for(const a of ACTIONS){const d=!!act[a];o.pressed[a]=d&&!o.prev[a];o.held[a]=d;o.prev[a]=d}}
-function getPad(){const ps=navigator.getGamepads?navigator.getGamepads():[];for(const p of ps)if(p&&p.connected)return p;return null}
+/* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2 */
+function getPads(){const ps=navigator.getGamepads?navigator.getGamepads():[];const a=[];for(const p of ps)if(p&&p.connected)a.push(p);return a.sort((x,y)=>x.index-y.index)}
+function getPad(){return getPads()[0]||null}
 function entryDown(gp,e){if(typeof e==='number'){const b=gp.buttons[e];return!!b&&(b.pressed||b.value>.5)}return(gp.axes[e.a]||0)*e.s>.5}
 function pollInput(){
  const locked=document.pointerLockElement===renderer.domElement;
@@ -447,24 +449,33 @@ function pollInput(){
  if(locked){if(keys.KeyD)ks+=1;if(keys.KeyA)ks-=1}else{if(keys.KeyD)kt+=1;if(keys.KeyA)kt-=1}
  const look=mouseDX*.0026;mouseDX=0;
  const ka={};for(const a of ACTIONS)ka[a]=KB[a].some(k=>keys[k]);if(wheelSw){ka.switch=true;wheelSw=false}
- let pf=0,pt=0;const pa={};const gp=getPad();
- if(gp){let x=(gp.axes[padMap.x.i]||0)*padMap.x.s,y=(gp.axes[padMap.y.i]||0)*padMap.y.s;const m=Math.hypot(x,y);
-  if(m<.2){x=0;y=0}else{const k=Math.min(1,(m-.2)/.75)/m;x*=k;y*=k}
-  pf+=y;pt+=x;
-  if(gp.mapping==='standard'){const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(12))pf+=1;if(B(13))pf-=1;if(B(15))pt+=1;if(B(14))pt-=1}
-  if(state!=='remap'){for(const a of ACTIONS)pa[a]=(padMap[a]||[]).some(e=>entryDown(gp,e));if(!(padMap.view&&padMap.view.length)&&gp.mapping==='standard')pa.view=(gp.axes[3]||0)<-.6}}
- setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,pf,pt,0,0,pa);const aa={};for(const a of ACTIONS)aa[a]=ka[a]||pa[a];setIn(inAll,kf+pf,kt+pt,ks,look,aa);const lookY=mouseDY*.0022;mouseDY=0;inKB.lookY=lookY;inAll.lookY=lookY;inPad.lookY=0;
+ const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none;
+ const or=(...l)=>{const o={};for(const a of ACTIONS)o[a]=l.some(x=>x[a]);return o};
+ setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,r1.f,r1.t,0,0,r1.a);setIn(inPad2,r2.f,r2.t,0,0,r2.a);
+ // joueur 2 : 2e manette + clavier/souris ; menus : toutes les manettes ; à 1 joueur : tout
+ setIn(inP2,kf+r2.f,kt+r2.t,ks,look,or(ka,r2.a));
+ const sf=rd.reduce((v,r)=>v+r.f,0),st=rd.reduce((v,r)=>v+r.t,0),aP=or(...rd.map(r=>r.a));
+ setIn(inPads,sf,st,0,0,aP);setIn(inAll,kf+sf,kt+st,ks,look,or(ka,aP));
+ const lookY=mouseDY*.0022;mouseDY=0;inKB.lookY=lookY;inAll.lookY=lookY;inP2.lookY=lookY;inPad.lookY=0;inPad2.lookY=0;inPads.lookY=0;
 }
+function readPad(gp){let pf=0,pt=0;const pa={};
+ let x=(gp.axes[padMap.x.i]||0)*padMap.x.s,y=(gp.axes[padMap.y.i]||0)*padMap.y.s;const m=Math.hypot(x,y);
+ if(m<.2){x=0;y=0}else{const k=Math.min(1,(m-.2)/.75)/m;x*=k;y*=k}
+ pf+=y;pt+=x;
+ if(gp.mapping==='standard'){const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(12))pf+=1;if(B(13))pf-=1;if(B(15))pt+=1;if(B(14))pt-=1}
+ if(state!=='remap'){for(const a of ACTIONS)pa[a]=(padMap[a]||[]).some(e=>entryDown(gp,e));if(!(padMap.view&&padMap.view.length)&&gp.mapping==='standard')pa.view=(gp.axes[3]||0)<-.6}
+ return{f:pf,t:pt,a:pa}}
 addEventListener('mousedown',e=>{if(state!=='play')return;keys['Mouse'+e.button]=true;if(e.target===renderer.domElement&&document.pointerLockElement!==renderer.domElement){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}});
 addEventListener('mouseup',e=>{keys['Mouse'+e.button]=false});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){mouseDX+=e.movementX||0;mouseDY+=e.movementY||0}});
 addEventListener('wheel',()=>{if(state==='play')wheelSw=true},{passive:true});
 addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
 let padSeen='';
-function padChip(){const gp=getPad(),chip=$('#chip');const id=gp?gp.id:'';if(id===padSeen)return;padSeen=id;
- if(gp){chip.textContent='Manette : '+id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!MAISON&&!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
+function padChip(){const ps=getPads(),gp=ps[0]||null,chip=$('#chip');const id=ps.map(p=>p.index+p.id).join('|');if(id===padSeen)return;padSeen=id;
+ if(ps.length>1)chip.textContent='2 manettes : la 1re pour le joueur 1, la 2e pour le joueur 2';
+ else if(gp){chip.textContent='Manette : '+gp.id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!MAISON&&!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
  else chip.textContent='Pas de manette : allume-la et appuie sur un bouton';
- $('#padName').textContent=gp?('Manette trouvée : '+id):'Aucune manette. Allume-la et appuie sur un bouton.'}
+ $('#padName').textContent=gp?('Manette trouvée : '+gp.id+(ps.length>1?' (+ '+(ps.length-1)+' autre, même réglage)':'')):'Aucune manette. Allume-la et appuie sur un bouton.'}
 
 /* ---------------- jeu ---------------- */
 let state='menu',player=null,players=[],mode=store.get('grib.mode',1),hero2Id=store.get('grib.hero4','k1'),curShooter=null,bots=[],shots=[],items=[],spots=[],wave=0,score=0,waveT=0,spawnQ=0,shake=0,menuT=0;
@@ -489,7 +500,7 @@ function newPlayer(idx,hid,x){
  const ch=chars.find(c=>c.id===hid)||heroes()[0];
  const F=buildFigure(ch,1.75),gun=weaponModel('prout');F.group.add(gun);
  const D=DIFF[diff];
- const P={idx,F,gun,gunId:'prout',pos:new THREE.Vector3((P0.x||0)+x,P0.y||0,P0.z),vy:0,yaw:0,onGround:true,coy:0,hp:D.hp,maxHp:D.hp,inv:['prout','sabre','grenades'],cur:'prout',ammo:{prout:{mag:8,res:Infinity},sabre:{mag:Infinity,res:Infinity},grenades:{mag:3,res:3}},swing:0,fps:false,pitch:0,flashT:0,vis:true,vmG:null,gumT:0,gumMesh:null,jet:false,fuel:0,jsT:0,fireT:0,reloadT:0,turnT:0,turnFrom:0,inv0:0,walk:0,squash:0,recoil:0,size:1,sizeT:1,sizeTimer:0,ko:0,hud:huds[idx],cam:idx?camera2:camera,camLook:new THREE.Vector3(),in:mode===2?(idx?inKB:inPad):inAll};
+ const P={idx,F,gun,gunId:'prout',pos:new THREE.Vector3((P0.x||0)+x,P0.y||0,P0.z),vy:0,yaw:0,onGround:true,coy:0,hp:D.hp,maxHp:D.hp,inv:['prout','sabre','grenades'],cur:'prout',ammo:{prout:{mag:8,res:Infinity},sabre:{mag:Infinity,res:Infinity},grenades:{mag:3,res:3}},swing:0,fps:false,pitch:0,flashT:0,vis:true,vmG:null,gumT:0,gumMesh:null,jet:false,fuel:0,jsT:0,fireT:0,reloadT:0,turnT:0,turnFrom:0,inv0:0,walk:0,squash:0,recoil:0,size:1,sizeT:1,sizeTimer:0,ko:0,hud:huds[idx],cam:idx?camera2:camera,camLook:new THREE.Vector3(),in:mode===2?(idx?inP2:inPad):inAll};
  player=P;placeGun();return P;
 }
 function nearestPlayer(p){let best=null,bd=1e9;for(const Q of players){if(Q.ko>0)continue;const d=Math.hypot(wrapD(Q.pos.x-p.x),wrapD(Q.pos.z-p.z));if(d<bd){bd=d;best=Q}}return best||players[0]}
@@ -511,7 +522,7 @@ function startGame(){
  for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;
  for(const b of startCrates)reviveBox(b);makeSpots();
  players=mode===2?[newPlayer(0,heroId,-1.6),newPlayer(1,hero2Id,1.6)]:[newPlayer(0,heroId,0)];player=players[0];input=inAll;document.body.classList.toggle('duo',players.length>1);
- huds[0].tag.textContent='Joueur 1 · manette';huds[1].tag.textContent='Joueur 2 · clavier + souris (clique pour viser)';
+ huds[0].tag.textContent='Joueur 1 · manette';huds[1].tag.textContent=getPads().length>1?'Joueur 2 · 2e manette':'Joueur 2 · clavier + souris (clique pour viser)';
  playT=0;wave=startWave-1;score=0;spawnQ=0;waveT=1.2;
  for(const Q of players){player=Q;const c=camGoal();Q.cam.position.copy(c.pos);Q.camLook.copy(c.look)}player=players[0];
  setState('play');for(const Q of players)renderHearts(Q);
@@ -1399,7 +1410,7 @@ function renderHearts(P){P=P||player;const el=P.hud.hearts;if(P.ko>0){el.innerHT
 let banT=0;function banner(t,small){for(const h of huds){const el=h.banner;el.textContent=t;el.style.fontSize=small?'clamp(22px,3.5vw,38px)':'';el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}}
 function setState(s){state=s;setNav(null);if(s!=='play'&&eng)eng.g.gain.value=0;for(const sc of document.querySelectorAll('.screen'))sc.hidden=sc.id!==s;document.body.classList.toggle('playing',s==='play'||s==='pause'||s==='over'||s==='turn'||(s==='rest'&&players.length>0));if(s==='menu')renderMenu();if(s==='atelier')renderAtelier();if(s==='remap')remapIdle();if(s!=='play')for(const h of huds)h.prompt.textContent='';if(s!=='play'){try{document.exitPointerLock()}catch(e){}}}
 function cardHTML(c,sel,del){return`<button class="pick${sel?' on':''}" data-id="${esc(c.id)}"><img src="${esc(c.url)}" alt=""><span>${esc(c.name)}</span>${del?`<i class="del" data-del="${esc(c.id)}">Supprimer</i>`:''}</button>`}
-function renderMenu(){for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;$('#p2box').hidden=mode!==2;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode===2?'Joueur 1 (manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
+function renderMenu(){for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;$('#p2box').hidden=mode!==2;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode===2?'Joueur 1 (1re manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
 let menuFig=null;function showMenuHero(){if(menuFig)disposeFigure(menuFig);const ch=chars.find(c=>c.id===heroId);menuFig=buildFigure(ch,1.75);menuFig.group.position.set(0,1.2,-2)}
 function pickHero(id){heroId=id;store.set('grib.hero3',id);renderMenu()}
 $('#heroPick').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)pickHero(b.dataset.id)});
@@ -1500,12 +1511,12 @@ function navItems(){const sc=document.querySelector('.screen:not([hidden])');if(
 function setNav(el){if(navFocus)navFocus.classList.remove('padfocus');navFocus=el;if(el){el.classList.add('padfocus');try{el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
 function padNav(dt){const it=navItems();if(!it.length)return;
  if(!navFocus||!document.contains(navFocus)||!it.includes(navFocus)){const def=state==='menu'?$('#bPlay'):state==='turn'?$('#bTurnOk'):state==='rest'?$('#bRestOk'):state==='pause'?$('#bResume'):state==='over'?$('#bAgain'):null;setNav(def&&it.includes(def)?def:it[0])}
- const x=inPad.turn,y=inPad.fwd;navCD2-=dt;if(Math.abs(x)<.35&&Math.abs(y)<.35)navCD2=0;
+ const x=inPads.turn,y=inPads.fwd;navCD2-=dt;if(Math.abs(x)<.35&&Math.abs(y)<.35)navCD2=0;
  if(navCD2<=0&&(Math.abs(x)>.6||Math.abs(y)>.6)){navCD2=.25;const dx=Math.abs(x)>Math.abs(y)?Math.sign(x):0,dy=dx?0:-Math.sign(y);const r0=navFocus.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bs=1e9;
   for(const e of it){if(e===navFocus)continue;const r=e.getBoundingClientRect(),ex=r.left+r.width/2-cx,ey=r.top+r.height/2-cy,along=ex*dx+ey*dy;if(along<=4)continue;const sc=along+Math.abs(ex*dy-ey*dx)*2.2;if(sc<bs){bs=sc;best=e}}
   if(best){setNav(best);beep(700,700,.03,'sine',.03)}}
- if(inPad.pressed.jump||inPad.pressed.fire){const el=navFocus,key=el.dataset.id,par=el.parentElement&&el.parentElement.id;el.click();if(key&&par&&!document.contains(el)){const n=document.querySelector('#'+par+' [data-id="'+key+'"]');if(n)setNav(n)}}
- if(inPad.pressed.pickup){if(state==='pause')setState('play');else if(state==='atelier')setState('menu')}}
+ if(inPads.pressed.jump||inPads.pressed.fire){const el=navFocus,key=el.dataset.id,par=el.parentElement&&el.parentElement.id;el.click();if(key&&par&&!document.contains(el)){const n=document.querySelector('#'+par+' [data-id="'+key+'"]');if(n)setNav(n)}}
+ if(inPads.pressed.pickup){if(state==='pause')setState('play');else if(state==='atelier')setState('menu')}}
 let last=performance.now(),navCD=0,qT=0,qN=0,qLvl=0;
 function autoQuality(dt){if(state!=='play'||qLvl>=2)return;qT+=dt;qN++;if(qT<3)return;const avg=qT/qN;qT=0;qN=0;if(avg>.04){qLvl++;if(qLvl===1)renderer.setPixelRatio(1);else{sun.shadow.mapSize.set(1024,1024);sun.shadow.map&&sun.shadow.map.dispose();sun.shadow.map=null}}}
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;menuT+=dt;curfewTick();chronoTick(raw);
@@ -1516,7 +1527,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Ma
  else if(state==='pause'){if(input.pressed.pause)setState('play');else padNav(dt)}
  else if(state==='over'){padNav(dt);updateBots0(dt)}
  else if(state==='remap'){remapTick();orbit(dt)}
- else{orbit(dt);if(state==='menu'||state==='atelier'){padNav(dt);if(state==='menu'&&inPad.pressed.pause)$('#bPlay').click()}}
+ else{orbit(dt);if(state==='menu'||state==='atelier'){padNav(dt);if(state==='menu'&&inPads.pressed.pause)$('#bPlay').click()}}
  for(const b of boxes)if(b.flash>0){b.flash-=dt;b.mesh.scale.y=b.type==='crate'?1+b.flash*1.5:1}
  updateParts(dt);updateBooms(dt);updateGas(dt);updateCut(dt);updateSmoke(dt);
  renderAll()}
