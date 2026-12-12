@@ -48,7 +48,8 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Vibrations de la manette** (menu : Vibrations Oui / Non) : tirs (force réglée arme par arme dans `VIBW`, dans `js/jeu.js`), tirs des véhicules, coup reçu (plus fort au KO), chute, atterrissage (selon la hauteur), jetpack allumé. Elles s'arrêtent dès qu'on quitte la partie (pause, menu). À deux, chaque joueur sent ses coups sur sa propre manette. Marche dans Chrome et Brave (API Gamepad `vibrationActuator`), si la manette a des moteurs et que le navigateur sait les piloter.
 - **Grenades** : chaque joueur en a 3 au départ (on en ramasse d'autres) ; lancées en cloche, elles rebondissent, clignotent puis explosent.
   Les méchants peuvent les voler. 3 touches sur le voleur le font sortir (en parachute s'il est dans un hélicoptère).
-- **Jetpack** : on le ramasse, puis on maintient Saut pour voler.
+- **Jetpack** : on le ramasse, puis on maintient Saut pour voler. **Illimité** : plus de carburant qui se vide, et on peut monter très haut (120 m).
+- **Avions de chasse sur toutes les cartes** : 2 par monde (jungle, désert, banquise, ville ; la bataille navale en avait déjà). B pour monter, A moteur, stick pour l'assiette.
 - **Vue à la 1re personne** façon GoldenEye : touches R ou V, ou R sur la manette (à pied et dans les véhicules) ; en 1re personne, C haut / C bas lèvent ou baissent la tête.
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
