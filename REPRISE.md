@@ -80,7 +80,7 @@ Il n'y a **que** les méchants dessinés par les enfants. Les méchants généri
 
 ### Armes (dessins des enfants en gras)
 
-**Pisto-prout** (asphyxie avec un nuage de gaz), **Sabre laser** (coupe tout), **Lance-qui-pète** (tire des cacas, avec le bruit qui va avec), **Calfitteuse ultime** (mitraillette). **Pistolet explosif** (`pexp`, découpe `dessins/decoupes/pistolet-explosif.webp`) : il lance une bombe atomique (`nukeMesh`) qui fait une énorme explosion avec un champignon atomique (`nukeBoom`, `updateNukes`) ; 1 bombe par chargeur, une des armes les plus fortes. Test : `window.__gribArme('pexp', 4)` donne l'arme et place 4 méchants devant.
+**Pisto-prout** (asphyxie avec un nuage de gaz), **Sabre laser** (coupe tout), **Lance-qui-pète** (tire des cacas, avec le bruit qui va avec), **Calfitteuse ultime** (mitraillette), **Lance-flamme** (flammes en continu jusqu'à 1 m devant soi, beaucoup de dégâts ; les flammes traversent les méchants). **Pistolet explosif** (`pexp`, découpe `dessins/decoupes/pistolet-explosif.webp`) : il lance une bombe atomique (`nukeMesh`) qui fait une énorme explosion avec un champignon atomique (`nukeBoom`, `updateNukes`) ; 1 bombe par chargeur, une des armes les plus fortes. Test : `window.__gribArme('pexp', 4)` donne l'arme et place 4 méchants devant.
 Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mitrailleuse laser, pistolet à bulles, mitraillette à eau, canon à confettis, lance-tomates.
 
 ### Commandes
