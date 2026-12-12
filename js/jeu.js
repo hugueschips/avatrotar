@@ -1559,11 +1559,12 @@ addEventListener('gamepadconnected',()=>{padSeen='?';padChip()});addEventListene
 
 /* ---------------- boucle ---------------- */
 /* ---------------- temps de jeu : chacun son tour + extinction à 20 h ---------------- */
-const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,extinction:[20,0],reveil:[7,0],sansExtinction:['2026-12-12'],avertirSecondes:120,compteSecondes:30};
+const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,sansPause:['2026-12-12'],extinction:[20,0],reveil:[7,0],sansExtinction:['2026-12-12'],avertirSecondes:120,compteSecondes:30};
 let playT=0,cfStep='';
 function turnChime(){beep(660,660,.18,'sine',.08);setTimeout(()=>beep(880,880,.18,'sine',.08),180);setTimeout(()=>beep(1320,1320,.3,'sine',.08),360)}
 $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
-/* chrono : temps de jeu affiché en permanence ; après TEMPS.jeuMinutes de jeu, pause obligatoire de TEMPS.pauseMinutes.
+/* chrono : temps de jeu affiché en permanence ; après TEMPS.jeuMinutes de jeu, pause obligatoire de TEMPS.pauseMinutes 
+   sansPause : jours (AAAA-MM-JJ, heure du Mac) sans pause obligatoire ; le lendemain elle revient toute seule.
    CH est gardé dans le navigateur (grib.chrono) : recharger la page ne remet pas le chrono à zéro et ne fait pas sauter la pause.
    jeu : secondes jouées ; vu : dernier instant joué ; fin : heure de fin de la pause obligatoire (ms).
    Une absence aussi longue que la pause (menu, jeu fermé) compte comme une pause : le chrono repart de zéro. */
@@ -1576,16 +1577,18 @@ function goTurn(){setState('turn');$('#bTurnOk').hidden=true;$('#turnT').hidden=
 function turnReady(){$('#turnT').hidden=true;$('#turnS').textContent='Passe la manette à ton frère, puis clique sur OK.';$('#bTurnOk').hidden=false;turnChime()}
 function restDone(){$('#restH').textContent='C\'est reparti !';$('#restS').textContent='La pause est finie, tu peux rejouer.';$('#restT').textContent='0:00';const b=$('#bRestOk');b.textContent=players.length?'Reprendre':'OK';b.hidden=false;turnChime()}
 $('#bRestOk').onclick=()=>{playT=0;ambience();setState(players.length?'play':'menu')};
-function chronoTick(raw){const now=Date.now(),lim=TEMPS.jeuMinutes*60,pause=TEMPS.pauseMinutes*60000,el=$('#chrono');
+const jourMac=()=>{const d=new Date(),p2=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+function chronoTick(raw){const now=Date.now(),lim=(TEMPS.sansPause||[]).includes(jourMac())?0:TEMPS.jeuMinutes*60,pause=TEMPS.pauseMinutes*60000,el=$('#chrono');
+ if(!lim&&CH.fin){CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}
  if(CH.tour&&!CH.fin){if(now<CH.tour){if(state!=='turn'&&state!=='night')goTurn();const t=String(Math.ceil((CH.tour-now)/1000));if($('#turnT').textContent!==t)$('#turnT').textContent=t}
   else{CH.tour=0;chSave();if(state==='turn')turnReady()}}
  if(CH.fin){if(now<CH.fin){if(state!=='rest'&&state!=='night')goRest();const t=mmss((CH.fin-now)/1000+.999);if($('#restT').textContent!==t)$('#restT').textContent=t}
   else{CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}}
  else if(state==='play'){if(now-CH.vu>pause)CH.jeu=0;const avant=CH.jeu;CH.jeu+=Math.min(raw,.5);CH.vu=now;
-  if(avant<lim-60&&CH.jeu>=lim-60){banner('Pause dans 1 minute !',true);beep(520,520,.25,'triangle',.08);setTimeout(()=>beep(520,520,.25,'triangle',.08),300)}
-  if(CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pause;chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
+  if(lim&&avant<lim-60&&CH.jeu>=lim-60){banner('Pause dans 1 minute !',true);beep(520,520,.25,'triangle',.08);setTimeout(()=>beep(520,520,.25,'triangle',.08),300)}
+  if(lim&&CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pause;chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
  else if(CH.jeu&&now-CH.vu>pause){CH.jeu=0;chSave()}
- const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',CH.jeu>=lim-60);el.hidden=state==='night'}
+ const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',lim>0&&CH.jeu>=lim-60);el.hidden=state==='night'}
 function goNight(){try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
 /* sansExtinction : soirs (AAAA-MM-JJ, heure du Mac) où le jeu ne s'éteint pas à 20 h mais à minuit ; le lendemain, la règle normale reprend */
 function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60,p2=n=>String(n).padStart(2,'0');let stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60;
