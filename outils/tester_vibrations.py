@@ -10,14 +10,16 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 from navigateur import ouvrir
 
-FAUSSE_MANETTE = """(()=>{window.__vib=[];window.__vibReset=0;
+# deux fausses manettes ; la 2e n'est branchée que si window.__deux est vrai
+FAUSSE_MANETTE = """(()=>{window.__vib=[];window.__vibReset=0;window.__deux=false;
 const btn=()=>({pressed:false,touched:false,value:0});
-const pad={id:'Fausse manette (XInput STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,
+const mk=i=>({id:'Fausse manette '+(i+1)+' (XInput STANDARD GAMEPAD)',index:i,connected:true,mapping:'standard',timestamp:0,
  axes:[0,0,0,0],buttons:Array.from({length:17},btn),
  vibrationActuator:{effects:['dual-rumble','trigger-rumble'],type:'dual-rumble',
-  playEffect(t,p){window.__vib.push({t:performance.now(),s:p.strongMagnitude,w:p.weakMagnitude,ms:p.duration});return Promise.resolve('complete')},
-  reset(){window.__vibReset++;return Promise.resolve('complete')}}};
-navigator.getGamepads=()=>[pad,null,null,null];})()"""
+  playEffect(t,p){window.__vib.push({pad:i,t:performance.now(),s:p.strongMagnitude,w:p.weakMagnitude,ms:p.duration});return Promise.resolve('complete')},
+  reset(){window.__vibReset++;return Promise.resolve('complete')}}});
+const pads=[mk(0),mk(1)];
+navigator.getGamepads=()=>[pads[0],window.__deux?pads[1]:null,null,null];})()"""
 
 
 async def main():
@@ -92,6 +94,17 @@ async def main():
         await ev("vibOn=false;players[0].inv0=0"); await vide()
         await ev("hurtPlayer(players[0])")
         verif("Vibrations : Non", len(await log()) == 0)
+
+        # 2 joueurs, 2 manettes : chacun sent ses propres coups
+        await ev("vibOn=true;window.__deux=true;mode=2;setState('menu')"); await pg.wait_for_timeout(500)
+        await pg.click("#bPlay"); await pg.wait_for_timeout(2500)
+        await ev("for(const b of bots)b.dead=true;bots.length=0;spawnQ=0"); await pg.wait_for_timeout(1500); await vide()
+        await ev("players[1].inv0=0;hurtPlayer(players[1])")
+        v = await log()
+        verif("2 joueurs : coup sur le joueur 2 -> 2e manette seulement", len(v) >= 1 and all(e["pad"] == 1 for e in v), f"{v}")
+        await vide(); await ev("players[0].inv0=0;hurtPlayer(players[0])")
+        v = await log()
+        verif("2 joueurs : coup sur le joueur 1 -> 1re manette seulement", len(v) >= 1 and all(e["pad"] == 0 for e in v), f"{v}")
 
         for e in err:
             print("   erreur :", e)

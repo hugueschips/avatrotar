@@ -20,13 +20,15 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 | Ramasser, monter / descendre d'un véhicule | bouton C | E |
 | Demi-tour | L | X |
 | Pause | Start | P ou Échap |
+
+La manette **vibre** (réglage Oui / Non dans le menu) : à chaque tir, plus fort pour les grosses armes (roquettes, Lance-qui-pète, tomates, canon du char), quand on se fait toucher, pendant une grande chute, à l'atterrissage et tant que le jetpack souffle. À deux, chacun sent ses propres coups sur sa manette.
 | Couper les bruits d'ambiance | — | M |
 
 Dans les menus, le stick déplace le cadre bleu et A valide.
 
 ## Ce qu'il y a dedans
 
-- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (manette en haut, clavier + souris en bas).
+- **Modes** : 1 joueur, ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins).
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
@@ -58,7 +60,8 @@ REPRISE.md              note pour reprendre le projet (autre compte, autre ordin
 ```
 
 Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
-Pour vérifier que rien n'est cassé : `python3 outils/tester.py`. Détails dans `REPRISE.md`.
+Pour vérifier que rien n'est cassé : `python3 outils/tester.py`.
+Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Vibrations : `python3 outils/tester_vibrations.py`. Détails dans `REPRISE.md`.
 
 ## À savoir
 
