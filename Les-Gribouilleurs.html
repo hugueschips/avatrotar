@@ -885,7 +885,7 @@ function startGame(){
  for(const Q of players){player=Q;const c=camGoal();Q.cam.position.copy(c.pos);Q.camLook.copy(c.look)}player=players[0];
  setState('play');for(const Q of players)renderHearts(Q);
 }
-function reviveBox(b){if(!b.dead)return;for(const Q of players){const p=Q.pos;if(p.x>b.min.x-.6&&p.x<b.max.x+.6&&p.z>b.min.z-.6&&p.z<b.max.z+.6)return}b.dead=false;b.hp=b.type==='crate'?3:1;b.mesh.visible=true}
+function reviveBox(b){if(!b.dead)return;for(const Q of players){const p=Q.pos;if(p.x>b.min.x-.6&&p.x<b.max.x+.6&&p.z>b.min.z-.6&&p.z<b.max.z+.6)return}b.dead=false;b.hp=b.type==='crate'?3:1;if(b.noelG)b.noelG.visible=true;else b.mesh.visible=true}
 function nextWave(){wave++;banner('Vague '+wave);const D=DIFF[diff];spawnQ=Math.min(12,D.count+wave);for(const b of startCrates)reviveBox(b);if(wave>1)dropItem('heart',curWorld==='mer'?{x:P0.x+rnd(-3,3),y:P0.y+1.2,z:P0.z+rnd(3,7)}:{x:rnd(-4,4),y:1.2,z:rnd(-4,4)})}
 /* Méchants : au début de la partie, un de chaque dessin des enfants (ordre au hasard), puis au hasard */
 let villQ=[],villQdone=false;
@@ -918,7 +918,7 @@ function rollStep(b,dt){const R=b.roll;R.t+=dt;const ox=b.pos.x+R.vx*dt,oz=b.pos
 function nulosBoom(b){if(b.dead)return;const c=new THREE.Vector3(b.pos.x,b.pos.y+.7,b.pos.z);b.roll=null;killBot(b,false);bigBoom();setTimeout(()=>fart(.3),120);
  const sv=curShooter;curShooter=null;explode(c,4.5,6,{n:90,shake:.9});curShooter=sv;
  for(const Q of players){if(Q.ko>0)continue;if(Q.pos.distanceTo(c)<3.4){if(Q.tank)hurtTank(Q.tank);else hurtPlayer(Q)}}}
-function damageBox(b,d){if(b.dead||!b.hp)return;b.hp-=d;b.flash=.1;if(b.hp<=0){b.dead=true;b.mesh.visible=false;const c=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);
+function damageBox(b,d){if(b.dead||!b.hp)return;b.hp-=d;b.flash=.1;if(b.hp<=0){b.dead=true;b.mesh.visible=false;if(b.noelG)b.noelG.visible=false;const c=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);
  if(b.type==='barrel'){SFX.boom();explode(c,4,4,true)}else{SFX.crate();burst(c,24,pBrown,6,1.6);score+=10;const r=Math.random();if(r<.4)dropItem('ammo',{x:c.x,y:b.min.y,z:c.z});else if(r<.55)dropItem('heart',{x:c.x,y:b.min.y,z:c.z})}}}
 function explode(c,r,d,o){o=typeof o==='object'?o:{};if(curShooter&&players.length>1)for(const Q of players){if(Q!==curShooter&&Q.ko<=0&&Q.pos.distanceTo(c)<r)shrink(Q)}boomFX(c,r,o.n,o.col);shake=Math.max(shake,o.shake==null?.35:o.shake);boomC=c;for(const b of bots){const dd=b.pos.distanceTo(c);if(dd<r+.4)damageBot(b,d*(1-dd/(r+.6)))}boomC=null;for(const b of boxes){if(b.dead||!b.hp)continue;const bc=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);if(bc.distanceTo(c)<r*.8)setTimeout(()=>damageBox(b,5),80)}}
 
@@ -933,7 +933,7 @@ function nukeMesh(){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereG
 const noelM=(c,e)=>new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:.4,emissive:e||'#000000',emissiveIntensity:e?.5:0});
 const NOEL={red:noelM('#d62828','#5a0000'),gold:noelM('#ffd23f','#7a5a00'),green:noelM('#1f8a3a'),dark:noelM('#145a26'),blue:noelM('#2d7ff9','#0a2a66'),silver:noelM('#dfe6ee'),wood:noelM('#7a4a1f'),
  balls:['#d62828','#2d7ff9','#ffd23f','#c0c0c0','#9b51e0'].map(c=>noelM(c,c))};
-const NOEL_KINDS=['boule','sapin','guirlande','etoile'];
+const NOEL_KINDS=['boule','sapin','guirlande','etoile','perenoel'];
 const starGeo=(()=>{const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,r=i%2?.12:.3;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();return new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}).center()})();
 function noelMesh(kind){const g=new THREE.Group();kind=kind||pickOne(NOEL_KINDS);
  if(kind==='boule'){const m=pickOne(NOEL.balls),b=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),m);g.add(b);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.08,10),NOEL.gold);cap.position.y=.26;g.add(cap);
@@ -942,12 +942,43 @@ function noelMesh(kind){const g=new THREE.Group();kind=kind||pickOne(NOEL_KINDS)
   const st=new THREE.Mesh(starGeo,NOEL.gold);st.scale.setScalar(.35);st.position.y=.5;g.add(st);for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),NOEL.balls[i%5]);const a=i*2.1,y=(i%3)*.17-.05,r=.26-(i%3)*.08;b.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(b)}}
  else if(kind==='guirlande'){const pts=[];for(let i=0;i<=30;i++){const t=i/30*Math.PI*4;pts.push(new THREE.Vector3(Math.cos(t)*.25,(i/30-.5)*.7,Math.sin(t)*.25))}
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.04,6),pickOne([NOEL.gold,NOEL.silver,NOEL.red,NOEL.green])));for(let i=0;i<8;i++){const p=pts[i*4],b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,5),NOEL.balls[i%5]);b.position.copy(p);g.add(b)}}
+ else if(kind==='perenoel')g.add(santaMesh());
+ else if(kind==='cadeau'){const c=pickOne(NOEL.balls),r=pickOne([NOEL.gold,NOEL.red,NOEL.green,NOEL.silver].filter(m=>m!==c));const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.5),c);g.add(b);
+  for(const ry of[0,Math.PI/2]){const t=new THREE.Mesh(new THREE.BoxGeometry(.52,.44,.08),r);t.rotation.y=ry;g.add(t)}for(const sx of[-1,1]){const l=new THREE.Mesh(new THREE.TorusGeometry(.08,.025,6,12),r);l.position.set(sx*.07,.27,0);l.rotation.y=Math.PI/2;l.rotation.x=sx*.5;g.add(l)}}
  else{const st=new THREE.Mesh(starGeo,NOEL.gold);st.scale.setScalar(1.1);g.add(st)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.noel=kind;return g}
+// le Père Noël : manteau rouge, ceinture noire, grande barbe blanche, bonnet à pompon
+const SANTA={skin:noelM('#f2c39b'),white:noelM('#ffffff'),black:noelM('#151515'),red:NOEL.red,gold:NOEL.gold};
+function santaMesh(){const g=new THREE.Group(),M=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+ M(new THREE.CylinderGeometry(.15,.22,.36,14),SANTA.red,0,-.08,0);M(new THREE.CylinderGeometry(.225,.225,.04,14),SANTA.white,0,-.26,0);
+ M(new THREE.CylinderGeometry(.19,.19,.05,14),SANTA.black,0,-.06,0);M(new THREE.BoxGeometry(.07,.06,.02),SANTA.gold,0,-.06,.19);
+ for(const sx of[-1,1]){const a=M(new THREE.CylinderGeometry(.045,.05,.24,8),SANTA.red,sx*.2,.0,0);a.rotation.z=sx*.5;M(new THREE.SphereGeometry(.05,8,6),SANTA.black,sx*.26,-.1,0);M(new THREE.CylinderGeometry(.05,.055,.1,8),SANTA.black,sx*.08,-.33,0)}
+ M(new THREE.SphereGeometry(.12,14,10),SANTA.skin,0,.2,0);const b=M(new THREE.SphereGeometry(.11,12,10),SANTA.white,0,.13,.06);b.scale.set(1,1.2,.7);
+ M(new THREE.SphereGeometry(.025,6,5),noelM('#e06666'),0,.2,.12);for(const sx of[-1,1])M(new THREE.SphereGeometry(.015,6,5),SANTA.black,sx*.045,.24,.105);
+ M(new THREE.CylinderGeometry(.125,.125,.04,14),SANTA.white,0,.29,0);const h=M(new THREE.ConeGeometry(.115,.22,12),SANTA.red,.02,.4,0);h.rotation.z=-.35;M(new THREE.SphereGeometry(.04,8,6),SANTA.white,.08,.49,0);
+ return g}
+/* quand un tir du Pisto-Noël touche la carte, ce qu'il touche devient une chose de Noël.
+   Un objet de taille raisonnable (caisse, baril, sac de sable, tente, rocher…) est remplacé par un cadeau, un sapin, un Père Noël… à sa taille ;
+   sur le sol, un mur ou un bâtiment, une chose de Noël pousse à l'endroit touché. Elles restent (les 80 dernières). */
+const noelProps=[];
+function curW(){return({jungle:W1,desert:W2,snow:W3,ville:W4,mer:W5})[curWorld]||W1}
+function fitNoel(g,w,h,d){g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(g),S=B.getSize(new THREE.Vector3()),k=Math.min(h/S.y,1.3*Math.max(w,d)/Math.max(S.x,S.z));g.scale.setScalar(k);g.position.y-=B.min.y*k;return g}
+function placeNoel(o,x,y,z){const W=curW(),g=new THREE.Group();g.add(o);g.position.set(x,y,z);g.rotation.y=rnd(0,7);W.group.add(g);if(W.stat)W.stat.push({o:g,bx:x,bz:z,cx:x,cz:z});
+ noelProps.push({g,W});if(noelProps.length>80){const q=noelProps.shift();q.W.group.remove(q.g);if(q.W.stat){const i=q.W.stat.findIndex(e=>e.o===q.g);if(i>=0)q.W.stat.splice(i,1)}if(q.box){q.box.noelG=null;if(!q.box.dead&&q.box.mesh)q.box.mesh.visible=true}}
+ for(let i=0;i<10;i++)puff(new THREE.Vector3(x+rnd(-.5,.5),y+rnd(0,1),z+rnd(-.5,.5)));return noelProps[noelProps.length-1]}
+function noelize(s){const bx=s.hitBox;
+ if(bx&&!bx.noelG&&!bx.tank&&!bx.ramp&&!bx.dead&&bx.type!=='tramp'){const w=bx.max.x-bx.min.x,h=bx.max.y-bx.min.y,d=bx.max.z-bx.min.z;
+  if(Math.max(w,d)<=8&&h<=7&&h>.25){const kind=bx.mesh?pickOne(['cadeau','cadeau','sapin','perenoel','boule']):'sapin',o=fitNoel(noelMesh(kind),w,h,d);
+   let x=(bx.min.x+bx.max.x)/2,z=(bx.min.z+bx.max.z)/2;if(bx.mesh)bx.mesh.visible=false;
+   const p=placeNoel(o,x,bx.min.y,z);p.box=bx;bx.noelG=p.g;score+=5;return}}
+ // sinon : une chose de Noël pousse là où le tir a touché
+ const back=s.vel.clone().setY(0);const L=back.length();const x=s.pos.x-(L?back.x/L*.5:0),z=s.pos.z-(L?back.z/L*.5:0);
+ const y=curWorld==='mer'&&s.pos.y<=.3?0:groundAt(x,z,.3,s.pos.y+.5).h,kind=pickOne(['sapin','sapin','perenoel','cadeau','boule','etoile']),H=kind==='sapin'?rnd(1.6,2.6):kind==='perenoel'?rnd(1.2,1.7):rnd(.6,1);
+ placeNoel(fitNoel(noelMesh(kind),H*.7,H,H*.7),x,y,z)}
 const pNoel=['#d62828','#ffd23f','#1f8a3a','#ffffff','#2d7ff9'].map(c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));
 // petit air de clochettes (notes au hasard dans un accord joyeux)
 function jingle(){const N=[1319,1568,1760,2093,2637];for(let i=0;i<3;i++)setTimeout(()=>{const f=pickOne(N);beep(f,f*.98,.18,'sine',.06);beep(f*2,f*2,.08,'triangle',.02)},i*55)}
-function noelBoom(s){jingle();explode(s.pos.clone(),s.splash,s.dmg,{n:0,shake:.15});burst(s.pos,22,pickOne(pNoel),5,1.1);burst(s.pos,14,pickOne(pNoel),4,1);if(s.m.userData.noel==='etoile')burst(s.pos,12,pNoel[1],7,.8)}
+function noelBoom(s){jingle();for(const b of bots){const dd=b.pos.distanceTo(s.pos);if(dd<s.splash+.4)damageBot(b,s.dmg*(1-dd/(s.splash+.6)))}if(s.hitBox||s.hitGround)noelize(s);burst(s.pos,22,pickOne(pNoel),5,1.1);burst(s.pos,14,pickOne(pNoel),4,1);if(s.m.userData.noel==='etoile')burst(s.pos,12,pNoel[1],7,.8)}
 const nukes=[];let nukeFlash=null;
 function nukeBoom(c,r,d){bigBoom();setTimeout(bigBoom,180);explode(c,r,d,{n:160,shake:1.6});boomFX(c,r*.7,60);burst(c,60,pRed,14,2.2);burst(c,40,pBrown,10,2);
  for(const P of players)if(P.pos.distanceTo(c)<r*3)vib(P,1,1,700);
@@ -998,7 +1029,8 @@ function sliceFX(b){const f=figData(b.ch),H=b.F.H,W=f.W*H;for(const top of[1,0])
 function updateCut(dt){for(let i=halves.length-1;i>=0;i--){const h=halves[i];h.t+=dt;h.v.y-=16*dt;h.m.position.addScaledVector(h.v,dt);if(h.m.position.y<0){h.m.position.y=0;h.v.set(0,0,0);h.spin=0}h.m.rotation.z+=h.spin*dt;
   if(h.t>1.1)h.m.material.opacity=Math.max(0,1-(h.t-1.1)/.5);if(h.t>1.6){burst(h.m.position.clone().setY(h.m.position.y+.4),18,null,5);scene.remove(h.m);h.geo.dispose();h.m.material.dispose();halves.splice(i,1)}}
  for(let i=slashes.length-1;i>=0;i--){const s=slashes[i];s.t+=dt;s.m.material.opacity=.55*(1-s.t/.22);if(s.t>.22){scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose();slashes.splice(i,1)}}}
-function clearFX(){for(const s of splats){scene.remove(s.m);s.m.material.dispose()}splats=[];for(const c of gases){scene.remove(c.g);c.mat.dispose()}gases=[];for(const h of halves){scene.remove(h.m)}halves=[];for(const s of slashes)scene.remove(s.m);slashes=[];for(const h of holes){scene.remove(h.g);if(h.snd)h.snd.stop()}holes=[]}
+function clearNoel(){for(const q of noelProps){q.W.group.remove(q.g);if(q.W.stat){const i=q.W.stat.findIndex(e=>e.o===q.g);if(i>=0)q.W.stat.splice(i,1)}if(q.box){q.box.noelG=null;if(!q.box.dead&&q.box.mesh)q.box.mesh.visible=true}}noelProps.length=0}
+function clearFX(){clearNoel();for(const s of splats){scene.remove(s.m);s.m.material.dispose()}splats=[];for(const c of gases){scene.remove(c.g);c.mat.dispose()}gases=[];for(const h of halves){scene.remove(h.m)}halves=[];for(const s of slashes)scene.remove(s.m);slashes=[];for(const h of holes){scene.remove(h.g);if(h.snd)h.snd.stop()}holes=[]}
 function fire(){
  const n0=shots.length,P=player,d=WD[P.cur],fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),rx=-Math.cos(P.yaw),rz=Math.sin(P.yaw);
  const mz=new THREE.Vector3(P.pos.x+(rx*P.F.W*.42+fx*.9)*P.size,P.pos.y+P.F.H*.5*P.size,P.pos.z+(rz*P.F.W*.42+fz*.9)*P.size);
@@ -1865,8 +1897,8 @@ function updateShots(dt){
  curShooter=null;
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];curShooter=s.own==='p'?s.owner||null:null;s.life-=dt;if(s.grenade){grenadeStep(s,dt);if(s.life>0)continue;if(s.hole)spawnHole(s.pos.clone(),s.owner);else grenadeBoom(s);scene.remove(s.m);shots.splice(i,1);continue}if(s.poop||s.noel){s.m.rotation.x+=s.spin*dt;s.m.rotation.z+=s.spin*.4*dt}if(s.nuke)s.m.lookAt(s.pos.x+s.vel.x,s.pos.y+s.vel.y,s.pos.z+s.vel.z);if(s.homing&&!s.homing.dead&&s.life<3.3){const sp=s.vel.length(),w=new THREE.Vector3(s.homing.pos.x,s.homing.pos.y+1,s.homing.pos.z).sub(s.pos).normalize().multiplyScalar(sp);s.vel.lerp(w,Math.min(1,dt*3)).setLength(sp)}if(s.torp){s.vel.y=0;s.pos.y=.3}if(s.rocket){s.m.lookAt(v3.copy(s.pos).add(s.vel));if(s.torp){if(Math.random()<.5)splash(s.pos,1,true)}else if(Math.random()<.8)puff(s.pos.clone().addScaledVector(s.vel,-.03))}if(s.flame){s.age+=dt;const k=Math.min(1,s.age/s.life0);s.m.scale.setScalar(s.r*(.7+k*2.3));s.m.material.color.setRGB(1,.82-k*.62,.2-k*.18);s.m.material.opacity=.95*(1-k*.6)}if(s.gas){s.age+=dt;s.m.scale.setScalar(s.r*(1+s.age*2.2));s.vel.multiplyScalar(1-1.4*dt);if(s.life>.9)s.life=.9}s.vel.y-=s.grav*dt;const nSub=Math.min(8,Math.max(1,Math.ceil(s.vel.length()*dt/.35)));let hit=false;
   for(let k=0;k<nSub&&!hit;k++){s.pos.addScaledVector(s.vel,dt/nSub);wrapP(s.pos);
-   if(s.pos.y<=0){hit=true;if(curWorld==='mer')splash(s.pos,6,true);break}
-   const bx=boxAtPoint(s.pos,s.r*.5);if(bx){hit=true;if(s.own==='p'&&!s.splash)damageBox(bx,s.dmg);if(s.own==='p'&&bx.tank&&bx.tank.bot)tankBotHit(bx.tank);break}
+   if(s.pos.y<=0){hit=true;s.hitGround=true;if(curWorld==='mer')splash(s.pos,6,true);break}
+   const bx=boxAtPoint(s.pos,s.r*.5);if(bx){hit=true;s.hitBox=bx;if(s.own==='p'&&!s.splash)damageBox(bx,s.dmg);if(s.own==='p'&&bx.tank&&bx.tank.bot)tankBotHit(bx.tank);break}
    if(s.own==='p'){for(const b of bots){if(b.dead)continue;if(Math.hypot(wrapD(b.pos.x-s.pos.x),wrapD(b.pos.z-s.pos.z))<.5+s.r&&s.pos.y>b.pos.y&&s.pos.y<b.pos.y+b.F.H){if(s.laser){if(!s.hits.has(b)){s.hits.add(b);damageBot(b,s.dmg);burst(s.pos,5,pLaser,3,.6)}continue}if(s.flame){if(!s.hits.has(b)){s.hits.add(b);fireHit=true;damageBot(b,b.ch.snow?s.dmg*2:s.dmg);fireHit=false;if(Math.random()<.3)burst(s.pos,2,pFire,2,.5)}continue}hit=true;if(!s.splash||s.kind==='explo'){damageBot(b,s.dmg);b.pos.x+=s.vel.x*.008;b.pos.z+=s.vel.z*.008}break}}}
    if(!hit&&s.own==='e'){for(const Q of players){if(Q.ko>0)continue;const T=Q.tank,Rr=T?2:.5*Math.sqrt(Q.size),Hh=T?2.4:1.75*Q.size;if(Math.hypot(wrapD(Q.pos.x-s.pos.x),wrapD(Q.pos.z-s.pos.z))<Rr+s.r&&s.pos.y>Q.pos.y-.1&&s.pos.y<Q.pos.y+Hh){hit=true;if(T)hurtTank(T);else{hurtPlayer(Q);if(s.gum)stickGum(Q);if(s.snow)snowHit(Q)}break}}}
    if(!hit&&s.own==='p'&&s.owner&&players.length>1){for(const Q of players){if(Q===s.owner||Q.ko>0)continue;const T=Q.tank,Rr=T?2:.5*Math.sqrt(Q.size),Hh=T?2.4:1.75*Q.size;if(Math.hypot(wrapD(Q.pos.x-s.pos.x),wrapD(Q.pos.z-s.pos.z))<Rr+s.r&&s.pos.y>Q.pos.y-.1&&s.pos.y<Q.pos.y+Hh){hit=true;shrink(Q);break}}}}
