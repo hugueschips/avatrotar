@@ -145,7 +145,7 @@ body:not(.duo) .fuel{top:56px}
   <div class="row"><span>Difficulté</span><button class="chip" data-diff="facile">Facile</button><button class="chip" data-diff="normal">Normal</button><button class="chip" data-diff="invincible">Invincible</button></div>
   <div class="row"><span>Monde</span><button class="chip" data-world="jungle">Jungle amazonienne</button><button class="chip" data-world="desert">Désert</button><button class="chip" data-world="snow">Banquise</button><button class="chip" data-world="ville">Ville</button><button class="chip" data-world="mer">Bataille navale</button></div>
   <div class="row"><span>Vague de départ</span><button class="chip" id="wMinus" aria-label="Moins">−</button><b id="wNum" style="min-width:2.2ch;text-align:center;font-size:22px">1</b><button class="chip" id="wPlus" aria-label="Plus">+</button><span id="wHint" style="opacity:.75;font-size:14px"></span></div>
-  <p class="hint">Manette : le stick déplace le cadre bleu, bouton Saut (A) pour valider, Start pour jouer tout de suite.<br>À 2 : joueur 1 en haut avec la 1re manette, joueur 2 en bas avec la 2e manette, ou au clavier + souris s'il n'y en a qu'une (clic gauche tirer, clic droit ou molette changer d'arme, P pause). Tirer sur son copain le rapetisse pendant 5 secondes.<br>Clavier : ZQSD ou flèches, Espace sauter, F tirer, R recharger, E ramasser, Tab changer d'arme, X demi-tour, Échap pause, M couper les bruits de la jungle, V vue à la 1re personne (C haut sur la manette).</p>
+  <p class="hint">Manette : le stick déplace le cadre bleu, bouton Saut (A) pour valider, Start pour jouer tout de suite.<br>À 2 : joueur 1 en haut avec la 1re manette, joueur 2 en bas avec la 2e manette, ou au clavier + souris s'il n'y en a qu'une (clic gauche tirer, clic droit ou molette changer d'arme, P pause). Tirer sur son copain le rapetisse pendant 5 secondes.<br>Clavier : ZQSD ou flèches, Espace sauter, F tirer, R recharger, E monter dans un véhicule ou en sortir (B sur la manette), on prend les armes en passant dessus, Tab changer d'arme, X demi-tour, Échap pause, M couper les bruits de la jungle, V vue à la 1re personne (C haut sur la manette).</p>
  </div>
 </section>
 
@@ -700,13 +700,16 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const KB={jump:['Space'],fire:['KeyF','KeyJ','Mouse0'],switch:['Tab','KeyC','Mouse2'],reload:['KeyR'],pickup:['KeyE'],uturn:['KeyX'],pause:['Escape','KeyP'],view:['KeyV']};
 const ACTIONS=Object.keys(KB);
-const USINE={x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3],pickup:[1],uturn:[6],pause:[9]};
+const USINE={v2:1,x:{i:0,s:1},y:{i:1,s:-1},jump:[0],fire:[7,2],switch:[5,4],reload:[3,{a:3,s:1}],pickup:[1],uturn:[6],pause:[9]};
 /* Réglage de la manette de la maison (Brawler64), inscrit dans le jeu pour qu'il suive partout : autre navigateur, autre adresse, page publiée.
    Pour le changer : « Régler la manette », puis « Copier le réglage », et coller le code ici. Un réglage fait dans le navigateur reste prioritaire. */
 const MAISON=null;
 const DEFMAP=Object.assign(JSON.parse(JSON.stringify(USINE)),MAISON||{});
 let padMap=Object.assign(JSON.parse(JSON.stringify(DEFMAP)),store.get('grib.map',{}));
-const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
+/* Décembre 2026 : B (ancien bouton Recharger) sert maintenant à monter / descendre des véhicules, Recharger passe sur C bas.
+   On convertit une fois un réglage enregistré avant ce changement. */
+{const old=store.get('grib.map',null);if(old&&!old.v2){padMap.pickup=(old.reload&&old.reload.length?old.reload:DEFMAP.pickup).slice();padMap.reload=[{a:3,s:1}];padMap.v2=1;store.set('grib.map',padMap)}}
+const mkIn=()=>({fwd:0,turn:0,strafe:0,look:0,cy:0,held:{},pressed:{},prev:{}});const inKB=mkIn(),inPad=mkIn(),inPad2=mkIn(),inP2=mkIn(),inPads=mkIn(),inAll=mkIn();let input=inAll,mouseDX=0,mouseDY=0,wheelSw=false;
 function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.strafe=clamp(st,-1,1);o.look=lk;for(const a of ACTIONS){const d=!!act[a];o.pressed[a]=d&&!o.prev[a];o.held[a]=d;o.prev[a]=d}}
 /* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2 */
 function getPads(){const ps=navigator.getGamepads?navigator.getGamepads():[];const a=[];for(const p of ps)if(p&&p.connected)a.push(p);return a.sort((x,y)=>x.index-y.index)}
@@ -718,22 +721,26 @@ function pollInput(){
  if(locked){if(keys.KeyD)ks+=1;if(keys.KeyA)ks-=1}else{if(keys.KeyD)kt+=1;if(keys.KeyA)kt-=1}
  const look=mouseDX*.0026;mouseDX=0;
  const ka={};for(const a of ACTIONS)ka[a]=KB[a].some(k=>keys[k]);if(wheelSw){ka.switch=true;wheelSw=false}
- const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none;
+ const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,s:0,c:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none;
  const or=(...l)=>{const o={};for(const a of ACTIONS)o[a]=l.some(x=>x[a]);return o};
- setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,r1.f,r1.t,0,0,r1.a);setIn(inPad2,r2.f,r2.t,0,0,r2.a);
+ setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,r1.f,r1.t,r1.s,0,r1.a);setIn(inPad2,r2.f,r2.t,r2.s,0,r2.a);
  // joueur 2 : 2e manette + clavier/souris ; menus : toutes les manettes ; à 1 joueur : tout
- setIn(inP2,kf+r2.f,kt+r2.t,ks,look,or(ka,r2.a));
- const sf=rd.reduce((v,r)=>v+r.f,0),st=rd.reduce((v,r)=>v+r.t,0),aP=or(...rd.map(r=>r.a));
- setIn(inPads,sf,st,0,0,aP);setIn(inAll,kf+sf,kt+st,ks,look,or(ka,aP));
+ setIn(inP2,kf+r2.f,kt+r2.t,ks+r2.s,look,or(ka,r2.a));
+ const sf=rd.reduce((v,r)=>v+r.f,0),st=rd.reduce((v,r)=>v+r.t,0),ss=rd.reduce((v,r)=>v+r.s,0),sc=rd.reduce((v,r)=>v+r.c,0),aP=or(...rd.map(r=>r.a));
+ setIn(inPads,sf,st,ss,0,aP);setIn(inAll,kf+sf,kt+st,ks+ss,look,or(ka,aP));
+ // C haut / C bas de chaque manette (monter / descendre en vol)
+ inKB.cy=0;inPad.cy=r1.c;inPad2.cy=r2.c;inP2.cy=r2.c;inPads.cy=clamp(sc,-1,1);inAll.cy=inPads.cy;
  const lookY=mouseDY*.0022;mouseDY=0;inKB.lookY=lookY;inAll.lookY=lookY;inP2.lookY=lookY;inPad.lookY=0;inPad2.lookY=0;inPads.lookY=0;
 }
-function readPad(gp){let pf=0,pt=0;const pa={};
+function readPad(gp){let pf=0,pt=0,ps=0,pc=0;const pa={};
  let x=(gp.axes[padMap.x.i]||0)*padMap.x.s,y=(gp.axes[padMap.y.i]||0)*padMap.y.s;const m=Math.hypot(x,y);
  if(m<.2){x=0;y=0}else{const k=Math.min(1,(m-.2)/.75)/m;x*=k;y*=k}
  pf+=y;pt+=x;
+ // boutons C (stick droit en XInput) : C gauche / C droite = pas de côté, C haut / C bas = monter / descendre en vol
+ if(padMap.x.i!==2&&padMap.y.i!==3){const cx=gp.axes[2]||0,cy=gp.axes[3]||0;if(Math.abs(cx)>.5)ps=Math.sign(cx);if(Math.abs(cy)>.5)pc=Math.sign(cy)}
  if(gp.mapping==='standard'){const B=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(B(12))pf+=1;if(B(13))pf-=1;if(B(15))pt+=1;if(B(14))pt-=1}
  if(state!=='remap'){for(const a of ACTIONS)pa[a]=(padMap[a]||[]).some(e=>entryDown(gp,e));if(!(padMap.view&&padMap.view.length)&&gp.mapping==='standard')pa.view=(gp.axes[3]||0)<-.6}
- return{f:pf,t:pt,a:pa}}
+ return{f:pf,t:pt,s:ps,c:pc,a:pa}}
 addEventListener('mousedown',e=>{if(state!=='play')return;keys['Mouse'+e.button]=true;if(e.target===renderer.domElement&&document.pointerLockElement!==renderer.domElement){try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}});
 addEventListener('mouseup',e=>{keys['Mouse'+e.button]=false});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){mouseDX+=e.movementX||0;mouseDY+=e.movementY||0}});
@@ -1101,7 +1108,7 @@ function heliFire(t,tg,own){const P=player;t.side=-t.side;const lx=-Math.cos(t.y
  const s={m,pos:mz.clone(),vel:v,own,dmg:own==='e'?1:6,grav:0,splash:own==='e'?3:4,life:3.5,r:.25,shared:true,kind:'missile',rocket:true,boomEnd:true};if(own==='p'){s.owner=P;s.homing=lastAimBot}shots.push(s);whoosh()}
 function driveHeli(t,dt,D){const P=player,f=input.fwd,JT=t.kind==='jet',B=t.kind==='bomber'||JT;
  t.yaw-=input.turn*(JT?1.6:B?1.3:1.9)*dt+input.look;let target=f*(f>0?(JT?32:B?24:16):(B?4:7));if(B&&(JT?t.landed===false:t.pos.y>1.5))target=Math.max(JT?14:9,target);t.speed+=(target-t.speed)*Math.min(1,dt*(B?1:1.6));
- {const CEIL=curWorld==='ville'?60:curWorld==='mer'?45:B?32:26,gh0=groundAt(t.pos.x,t.pos.z,1.2,t.pos.y+.5).h,landed=t.pos.y-gh0<.6,up=input.held.jump,down=input.held.reload||(input.held.pickup&&!landed);t.landed=landed;
+ {const CEIL=curWorld==='ville'?60:curWorld==='mer'?45:B?32:26,gh0=groundAt(t.pos.x,t.pos.z,1.2,t.pos.y+.5).h,landed=t.pos.y-gh0<.6,up=input.held.jump||input.cy<0,down=input.held.reload||input.cy>0;t.landed=landed;
   if(up&&!(B&&landed&&t.speed<7))t.tAlt=Math.min(CEIL,Math.max(t.tAlt,t.pos.y)+9*dt);if(down)t.tAlt=Math.max(0,Math.min(t.tAlt,t.pos.y+.5)-9*dt);if(landed&&!up)t.tAlt=Math.min(t.tAlt,t.pos.y)}
  const fx=Math.sin(t.yaw),fz=Math.cos(t.yaw);t.pos.x+=fx*t.speed*dt;t.pos.z+=fz*t.speed*dt;const gh=groundAt(t.pos.x,t.pos.z,1.2,t.pos.y+.5).h;t.pos.y+=(Math.max(gh,t.tAlt)-t.pos.y)*Math.min(1,dt*2);
  if(t.pos.y<3.5||(curWorld==='mer'&&t.pos.y-gh<3.5)){collideCircle(t.pos,1.9,2.4)}else{bound(t.pos,0)}
@@ -1409,7 +1416,7 @@ function driveNav(t,dt,D){const P=player,f=input.fwd,K=t.kind,SUB=K==='sub',L=K=
   const target=f*(f>0?(SUB?11:13):4.5);t.speed+=(target-t.speed)*Math.min(1,dt*.9);
   const fx=Math.sin(t.yaw),fz=Math.cos(t.yaw),k=Math.min(1,dt*1.6);t.vx=(t.vx||0)+(fx*t.speed-(t.vx||0))*k;t.vz=(t.vz||0)+(fz*t.speed-(t.vz||0))*k;t.pos.x+=t.vx*dt;t.pos.z+=t.vz*dt;
   const ox=t.pos.x,oz=t.pos.z;collideCircle(t.pos,SUB?1.5:2.3,2,.1);if(Math.hypot(wrapD(t.pos.x-ox),wrapD(t.pos.z-oz))>.03&&Math.abs(t.speed)>3){t.speed*=.5;clank()}
-  if(SUB){if(input.held.reload)t.tAlt=Math.max(-3.5,t.tAlt-2.2*dt);if(input.held.jump)t.tAlt=Math.min(0,t.tAlt+2.2*dt)}
+  if(SUB){if(input.held.reload||input.cy>0)t.tAlt=Math.max(-3.5,t.tAlt-2.2*dt);if(input.held.jump||input.cy<0)t.tAlt=Math.min(0,t.tAlt+2.2*dt)}
   const y0=t.pos.y;t.pos.y+=((SUB?t.tAlt:0)-t.pos.y)*Math.min(1,dt*2);if(SUB&&(y0>-.6)!==(t.pos.y>-.6)){splash(t.pos,10);beep(t.pos.y<y0?500:200,t.pos.y<y0?150:600,.5,'sine',.06)}
   const bob=SUB&&t.pos.y<-1?0:Math.sin(menuT*1.6+t.home[0])*.03;t.pitch+=((-t.speed*.004+bob)-t.pitch)*Math.min(1,dt*3);t.roll+=((input.turn*.07*Math.min(1,Math.abs(t.speed)/5))-t.roll)*Math.min(1,dt*2);
   if(t.prop)t.prop.rotation.z+=t.speed*dt*3;
@@ -1420,7 +1427,7 @@ function driveNav(t,dt,D){const P=player,f=input.fwd,K=t.kind,SUB=K==='sub',L=K=
  if(input.held.fire&&t.reload<=0){if(SUB){t.reload=D.inv?.6:1.1;torpedo(t,'p',tg)}else{t.reload=D.inv?.3:L?.5:.7;navMissile(t,tg,'p',L?.28:.1)}}
  if(input.pressed.jump&&!SUB)foghorn();
  tankBox(t);placeTank(t);engineSet(Math.abs(t.speed)*.6);P.pos.copy(t.pos);P.yaw=t.yaw;P.vy=0;P.onGround=true}
-function navPrompt(t){const E='Descendre : Ramasser (E)';return t.kind==='sub'?'A (Espace) remonte · B (R) plonge · Tir : torpilles · '+E+(t.pos.y<-1?' · sous l\'eau':''):t.kind==='cruiser'?'Tir : missiles · Saut = corne de brume · '+E:t.kind==='lanceur'?'Tourne pour viser · Tir : missiles · '+E:E+' · Saut = klaxon'}
+function navPrompt(t){const E='Descendre : B (E)';return t.kind==='sub'?'A ou C haut (Espace) remonte · C bas (R) plonge · Tir : torpilles · '+E+(t.pos.y<-1?' · sous l\'eau':''):t.kind==='cruiser'?'Tir : missiles · Saut = corne de brume · '+E:t.kind==='lanceur'?'Tourne pour viser · Tir : missiles · '+E:E+' · Saut = klaxon'}
 // navires conduits par les méchants : ils tournent autour du joueur et tirent
 function botDriveNav(b,dt,D){const t=b.tank,SUB=t.kind==='sub',P=nearestPlayer(t.pos),dx=wrapD(P.pos.x-t.pos.x),dz=wrapD(P.pos.z-t.pos.z),dist=Math.max(.01,Math.hypot(dx,dz));
  if(t.orb==null){t.orb=rnd(0,6.28);t.side=Math.random()<.5?-1:1}t.orb+=dt*.15*t.side;const R=dist>45?0:16,tx=dx+Math.cos(t.orb)*R,tz=dz+Math.sin(t.orb)*R;
@@ -1586,11 +1593,11 @@ function updatePlayer(P,dt){
  // ramasser
  let near=null;for(const s of spots){if(!s.active)continue;if(!P.tank&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<1.9&&Math.abs(s.y-P.pos.y)<1.2)near=s}
  let nearT=null;if(!P.tank)for(const t of tanks)if(t.hp>0&&!t.bot&&Math.hypot(P.pos.x-clamp(P.pos.x,t.box.min.x,t.box.max.x),P.pos.z-clamp(P.pos.z,t.box.min.z,t.box.max.z))<1.7&&Math.abs(P.pos.y-t.pos.y)<1.8)nearT=t;
- HUD().prompt.textContent=P.tank?(AIR(P.tank.kind)?((P.tank.kind==='bomber'||P.tank.kind==='jet')&&P.tank.landed&&P.tank.speed<7?'Roule pour décoller · ':'')+'A (Espace) monte · B (R) descend · '+(P.tank.landed?'Ramasser : sortir':(P.tank.kind==='bomber'?'Tir : bombes · ':P.tank.kind==='jet'?'Tir : missiles · ':'')+'X : parachute · '+Math.round(P.tank.pos.y)+' m'):NAV(P.tank.kind)?navPrompt(P.tank):'Descendre : bouton Ramasser (E) · Saut = klaxon'):nearT?('Monter : '+VEH[nearT.kind])+' : bouton Ramasser (E)':near?`Ramasser : ${spotName(near.w)}  (bouton Ramasser / E)`:'';
- let acted=false;if(input.pressed.pickup){if(P.tank){if(!AIR(P.tank.kind)||P.tank.landed!==false)exitTank();acted=true}else if(nearT){enterTank(nearT);acted=true}}
+ HUD().prompt.textContent=P.tank?(AIR(P.tank.kind)?((P.tank.kind==='bomber'||P.tank.kind==='jet')&&P.tank.landed&&P.tank.speed<7?'Roule pour décoller · ':'')+'A ou C haut (Espace) monte · C bas (R) descend · '+(P.tank.landed?'B (E) : sortir':(P.tank.kind==='bomber'?'Tir : bombes · ':P.tank.kind==='jet'?'Tir : missiles · ':'')+'B (E) : parachute · '+Math.round(P.tank.pos.y)+' m'):NAV(P.tank.kind)?navPrompt(P.tank):'Descendre : B (E) · Saut = klaxon'):nearT?('Monter : '+VEH[nearT.kind])+' : B (E)':'';
+ let acted=false;if(input.pressed.pickup){if(P.tank){exitTank();acted=true}else if(nearT){enterTank(nearT);acted=true}}
  else if(P.tank&&AIR(P.tank.kind)&&input.pressed.uturn){exitTank();acted=true}
- if(near&&!acted&&input.pressed.pickup&&near.w==='jetpack'){giveJetpack(P);banner('Jetpack ! Garde Saut appuyé pour voler',true);SFX.pick();near.active=false;near.t=20;scene.remove(near.g)}
- else if(near&&!acted&&input.pressed.pickup){const w=near.w;if(!P.inv.includes(w)){P.inv.push(w);P.inv.sort((a,b)=>WORDER.indexOf(a)-WORDER.indexOf(b));P.ammo[w]={mag:WD[w].mag,res:WD[w].mag*2};switchWeapon(w)}else{P.ammo[w].res+=WD[w].mag*2;SFX.pick()}banner(WD[w].name,true);near.active=false;near.t=20;scene.remove(near.g)}
+ if(near&&near.w==='jetpack'){giveJetpack(P);banner('Jetpack ! Garde Saut appuyé pour voler',true);SFX.pick();near.active=false;near.t=20;scene.remove(near.g)}
+ else if(near){const w=near.w;if(!P.inv.includes(w)){P.inv.push(w);P.inv.sort((a,b)=>WORDER.indexOf(a)-WORDER.indexOf(b));P.ammo[w]={mag:WD[w].mag,res:WD[w].mag*2};switchWeapon(w)}else{P.ammo[w].res+=WD[w].mag*2;SFX.pick()}banner(WD[w].name,true);near.active=false;near.t=20;scene.remove(near.g)}
  for(let i=items.length-1;i>=0;i--){const it=items[i];
   if(Math.hypot(it.m.position.x-P.pos.x,it.m.position.z-P.pos.z)<1.2&&Math.abs(it.y-P.pos.y)<1.3){if(it.type==='heart'){if(P.hp>=P.maxHp)continue;P.hp++;renderHearts(P)}else{for(const w of P.inv)if(P.ammo[w].res!==Infinity)P.ammo[w].res+=WD[w].mag}SFX.pick();scene.remove(it.m);items.splice(i,1);continue}
   }
@@ -1693,7 +1700,7 @@ $('#bAtelier').onclick=()=>setState('atelier');$('#bRemap').onclick=()=>setState
 $('#bResume').onclick=()=>setState('play');$('#bQuit').onclick=$('#bMenu2').onclick=()=>{cleanupToMenu()};
 $('#bAgain').onclick=()=>startGame();
 function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo');setState('menu')}
-$('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Recharger / R','recharger'],['Ramasser / E','prendre une arme par terre'],['Changer / Tab','changer d\'arme'],['Demi-tour / X','faire demi-tour'],['Ramasser / E','monter dans un char ou en sortir, prendre le jetpack'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / V ou C haut','vue à la 1re personne, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
+$('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Recharger / C bas / R','recharger'],['Passer dessus','prendre une arme ou un jetpack par terre'],['C gauche / C droite','pas de côté'],['Changer / Tab','changer d\'arme'],['Demi-tour / X','faire demi-tour'],['B / E','monter dans un véhicule ou en sortir (en vol : parachute)'],['C haut / C bas en vol','monter, descendre'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / V ou C haut','vue à la 1re personne, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 
 /* ---------------- atelier ---------------- */
 let edImg=null,edCanvas=null,edRole='hero';
@@ -1712,7 +1719,7 @@ $('#bSave').onclick=()=>{if(!edCanvas)return;let url=edCanvas.toDataURL('image/w
 $('#bBack1').onclick=()=>setState('menu');
 
 /* ---------------- réglage manette ---------------- */
-const STEPS=[{k:'y',t:'Pousse le stick vers le HAUT',ax:1},{k:'x',t:'Pousse le stick vers la DROITE',ax:1},{k:'jump',t:'Bouton pour SAUTER',tip:'Par exemple A'},{k:'fire',t:'Bouton pour TIRER',tip:'Par exemple Z, la gâchette sous la manette'},{k:'switch',t:'Bouton pour CHANGER D\'ARME',tip:'Par exemple R'},{k:'view',t:'Bouton pour la VUE 1re PERSONNE',tip:'Par exemple C haut'},{k:'reload',t:'Bouton pour RECHARGER',tip:'Par exemple B'},{k:'pickup',t:'Bouton pour RAMASSER',tip:'Par exemple un bouton C'},{k:'uturn',t:'Bouton pour faire DEMI-TOUR',tip:'Par exemple L'},{k:'pause',t:'Bouton PAUSE',tip:'Start'}];
+const STEPS=[{k:'y',t:'Pousse le stick vers le HAUT',ax:1},{k:'x',t:'Pousse le stick vers la DROITE',ax:1},{k:'jump',t:'Bouton pour SAUTER',tip:'Par exemple A'},{k:'fire',t:'Bouton pour TIRER',tip:'Par exemple Z, la gâchette sous la manette'},{k:'switch',t:'Bouton pour CHANGER D\'ARME',tip:'Par exemple R'},{k:'view',t:'Bouton pour la VUE 1re PERSONNE',tip:'Par exemple C haut'},{k:'pickup',t:'Bouton pour MONTER dans un véhicule ou en SORTIR',tip:'Par exemple B'},{k:'reload',t:'Bouton pour RECHARGER',tip:'Par exemple C bas'},{k:'uturn',t:'Bouton pour faire DEMI-TOUR',tip:'Par exemple L'},{k:'pause',t:'Bouton PAUSE',tip:'Start'}];
 let rm=null;
 function remapIdle(){rm=null;$('#rstep').textContent='Appuie sur Commencer, puis suis les consignes.';$('#rtip').textContent='Astuce : sur Mac, utilise Chrome. Si la manette ne répond pas, essaie son mode Switch ou PC.'}
 function snap(gp){return{a:gp.axes.slice(),b:gp.buttons.map(b=>b.pressed||b.value>.5)}}
