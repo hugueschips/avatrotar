@@ -80,7 +80,7 @@ Il n'y a **que** les méchants dessinés par les enfants. Les méchants généri
 
 ### Armes (dessins des enfants en gras)
 
-**Pisto-prout** (asphyxie avec un nuage de gaz), **Sabre laser** (coupe tout), **Lance-qui-pète** (tire des cacas, avec le bruit qui va avec), **Calfitteuse ultime** (mitraillette).
+**Pisto-prout** (asphyxie avec un nuage de gaz), **Sabre laser** (coupe tout), **Lance-qui-pète** (tire des cacas, avec le bruit qui va avec), **Calfitteuse ultime** (mitraillette), **Lance-flamme** (flammes en continu jusqu'à 1 m devant soi, beaucoup de dégâts ; les flammes traversent les méchants).
 Aussi : balles explosives (chaque explosion fait un bruit de pet différent), mitrailleuse laser, pistolet à bulles, mitraillette à eau, canon à confettis, lance-tomates.
 
 ### Commandes
