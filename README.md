@@ -41,7 +41,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins). Tous les mondes sont **sans bord** : on ressort de l'autre côté, la carte paraît infinie.
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
 - **Avions** : A = moteur, le stick règle l'assiette (haut : on monte, bas : on descend). **Hélicoptère** : A ou C haut monte, C bas descend. B = sauter en parachute.
-- **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, **Pistolet explosif** (il lance des bombes atomiques : une des armes les plus fortes, avec un champignon atomique), Balles explosives, Mitrailleuse laser, Bombe à trou noir (aspire les méchants trop proches ; un joueur aspiré est recraché au départ), et d'autres.
+- **Armes** : Pisto-prout, Sabre laser, Calfitteuse ultime, Lance-qui-pète, **Pistolet explosif** (il lance des bombes atomiques : une des armes les plus fortes, avec un champignon atomique), **Pisto-Noël** (il tire des boules, des sapins, des guirlandes et des étoiles de Noël), Balles explosives, Mitrailleuse laser, Bombe à trou noir (aspire les méchants trop proches ; un joueur aspiré est recraché au départ), et d'autres.
 - **Maisons et immeubles de la ville** : on entre par la porte. Dans les maisons : lit (on rebondit dessus), canapé, télé. Dans le hall des immeubles : un **ascenseur** (rond bleu au milieu) ; on reste dessus une seconde pour monter sur le toit, et pareil sur le toit pour redescendre.
 - **Règle à deux** : tirer sur son copain le rapetisse pendant 5 secondes.
 
