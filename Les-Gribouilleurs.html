@@ -227,6 +227,9 @@ body:not(.duo) .fuel{top:56px}
   <div class="turnicon" aria-hidden="true">🌙</div>
   <h2>Bonne nuit !</h2>
   <p class="sub">Le jeu s'est éteint à 20 h. Il revient demain matin à 7 h.</p>
+  <label class="field" for="nightCode">Code secret</label>
+  <div class="row" style="justify-content:center;margin-top:4px"><input type="text" id="nightCode" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:min(300px,100%);margin:0"><button id="bNightOk" class="primary">Valider</button></div>
+  <p class="msg" id="nightMsg" role="status"></p>
  </div>
 </section>
 
@@ -751,7 +754,7 @@ function updateBooms(dt){updateNukes(dt);for(let i=booms.length-1;i>=0;i--){cons
 
 /* ---------------- entrées : clavier + manette ---------------- */
 const keys={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyM'){muted=!muted;ambience()}if(!actx&&state==='menu')audioOn();if(state==='play'&&['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target&&e.target.type==='text')return;keys[e.code]=true;if(e.code==='KeyM'){muted=!muted;ambience()}if(!actx&&state==='menu')audioOn();if(state==='play'&&['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const KB={jump:['Space'],fire:['KeyF','KeyJ','Mouse0'],switch:['Tab','KeyC','Mouse2'],pickup:['KeyE'],pause:['Escape','KeyP'],view:['KeyR','KeyV'],cup:[],cdown:['ShiftLeft','ShiftRight'],cleft:[],cright:[]};
@@ -2015,13 +2018,23 @@ function chronoTick(raw){const now=Date.now(),lim=(TEMPS.sansPause||[]).includes
   if(lim&&CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pause;chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
  else if(CH.jeu&&now-CH.vu>pause){CH.jeu=0;chSave()}
  const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',lim>0&&CH.jeu>=lim-60);el.hidden=state==='night'}
-function goNight(){try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
+/* code secret : rouvre le jeu après l'extinction, jusqu'au prochain réveil (grib.nuit : heure de fin, en ms). Majuscules, accents et apostrophes sont ignorés. */
+const CODE_NUIT='Je veux quand même';
+let nuitOK=+store.get('grib.nuit',0)||0,avantNuit='menu',muetAvant=false;
+const codeNet=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function nightTry(){const i=$('#nightCode');if(state!=='night')return;
+ if(codeNet(i.value)!==codeNet(CODE_NUIT)){$('#nightMsg').textContent='Raté ! Allez, au lit.';i.select();return}
+ const w=new Date();w.setHours(TEMPS.reveil[0],TEMPS.reveil[1],0,0);if(w<=Date.now())w.setDate(w.getDate()+1);nuitOK=+w;store.set('grib.nuit',nuitOK);
+ i.value='';i.blur();muted=muetAvant;audioOn();ambience();
+ if(!players.length)setState('menu');else{setState(avantNuit==='over'?'over':'pause');const Q=players.find(P=>P.tank);if(Q)engineStart(Q.tank.kind);if(eng)eng.g.gain.value=0}}
+$('#bNightOk').onclick=nightTry;$('#nightCode').addEventListener('keydown',e=>{if(e.key==='Enter')nightTry()});
+function goNight(){avantNuit=state;muetAvant=muted;$('#nightCode').value='';$('#nightMsg').textContent='';try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
 /* sansExtinction : soirs (AAAA-MM-JJ, heure du Mac) où le jeu ne s'éteint pas à 20 h mais à minuit ; le lendemain, la règle normale reprend */
 function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60,p2=n=>String(n).padStart(2,'0');let stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60;
  if(stop>wake&&(TEMPS.sansExtinction||[]).includes(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())))stop=86400;
  const night=stop>wake?(now>=stop||now<wake):(now>=stop&&now<wake);
- if(night){if(state!=='night')goNight();return}
- if(state==='night'){muted=false;try{ambience()}catch(e){}if(players.length)cleanupToMenu();else setState('menu')}
+ if(night&&Date.now()>=nuitOK){if(state!=='night')goNight();return}
+ if(state==='night'){muted=muetAvant;try{ambience()}catch(e){}if(players.length)cleanupToMenu();else setState('menu')}
  let left=stop-now;if(left<0)left+=86400;
  const pill=$('#curfew'),cd=$('#countdown');
  if(left>TEMPS.avertirSecondes){if(!pill.hidden)pill.hidden=true;if(!cd.hidden)cd.hidden=true;cfStep='';return}

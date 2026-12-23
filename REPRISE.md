@@ -56,6 +56,7 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
   - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes` ; `sansPause` : dates AAAA-MM-JJ où elle est retirée pour la journée) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
   - toutes les 5 minutes, écran « Au tour de ton frère » : **pause de 60 secondes avec décompte** (`tourPauseSecondes`), puis bouton OK ; la pause tient aussi après un rechargement ;
   - le jeu s'éteint à 20 h et se rallume à 7 h ; exception possible pour un soir précis avec `sansExtinction` (dates AAAA-MM-JJ) : ce soir-là le jeu reste allumé jusqu'à minuit ;
+  - un **code secret** (`CODE_NUIT`), à taper au clavier sur l'écran « Bonne nuit », rouvre le jeu jusqu'à 7 h ; les pauses de jeu restent actives ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
 - **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut, jetpack, moteur de l'avion), Z (tir et missiles), B (entrer / sortir d'un véhicule), R (vue), L (changer d'arme), C haut, C bas, C gauche, C droite, Start. Plus de bouton Recharger (automatique). Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut / C bas = lever / baisser la tête en 1re personne, monter / descendre en hélicoptère et en sous-marin, C gauche / C droite = pas chassés.
@@ -166,7 +167,7 @@ outils/               fichier unique, tests, découpe de dessins (section 6)
   - `camGoal` et `updateCamera` ;
   - écran coupé avec deux caméras ;
   - vue 1re personne : `toggleView`, `eyePos`, arme en main dans une scène à part (`vmScene`, `renderVM`).
-- **Temps** : `TEMPS`, `curfewTick`, `goNight`, chrono `CH` / `chronoTick` / `goRest`, états `turn`, `rest` (pause obligatoire) et `night`.
+- **Temps** : `TEMPS`, `curfewTick`, `goNight`, `nightTry` (code secret), chrono `CH` / `chronoTick` / `goRest`, états `turn`, `rest` (pause obligatoire) et `night`.
 - **États** : `setState('menu' | 'play' | 'pause' | 'over' | 'turn' | 'rest' | 'night' | 'atelier' | 'remap')`, `startGame`, boucle `frame`.
 - **Crochets de test** (sans effet en jeu), dans la console du navigateur :
   - `__grib()` : état, vague, méchants ;
