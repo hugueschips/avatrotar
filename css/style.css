@@ -80,6 +80,14 @@ body.duo #hud1 .banner,body.duo #hud2 .banner{top:20%;font-size:clamp(28px,5vw,5
 #hud3,#hud4,#divider2{display:none}
 body.quad #hud1{right:50%;bottom:50%}body.quad #hud2{left:50%;top:0;bottom:50%}body.quad #hud3{left:0;right:50%;top:50%}body.quad #hud4{left:50%;top:50%}
 body.quad.playing #hud3,body.quad.playing #hud4{display:block}
+/* 3 joueurs : deux écrans en haut (pl0, pl1), un grand en bas (pl2) ; la place de chacun change à chaque vague (jeu.js, places) */
+body.trio.playing #hud3{display:block}
+.pl0{--g:0;--d:50%;--h:0;--b:50%}.pl1{--g:50%;--d:0;--h:0;--b:50%}.pl2{--g:0;--d:0;--h:50%;--b:0}
+body.duo.trio #hud1,body.duo.trio #hud2,body.duo.trio #hud3{left:var(--g);right:var(--d);top:var(--h);bottom:var(--b)}
+body.trio .hudset .hud{zoom:.72}body.trio .hudset .wcard{zoom:.55}body.trio .hudset .banner{font-size:clamp(20px,3.4vw,40px)}
+body.trio #hud1 .tag{background:#c2560c}body.trio #hud2 .tag{background:#1f5fc4}body.trio #hud3 .tag{background:#1d7a48}
+body.trio.playing #chip,body.quad.playing #chip{display:none}/* l'étiquette de chaque joueur dit déjà sa manette ; ce message cachait le score */
+body.trio.playing #divider2{display:block;bottom:50%}
 body.quad .hudset .hud{zoom:.72}body.quad .hudset .wcard{zoom:.55}body.quad .hudset .banner{font-size:clamp(20px,3.4vw,40px)}
 #divider2{position:fixed;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#1d2340;z-index:2;pointer-events:none}body.quad.playing #divider2{display:block}
 .tag{left:18px!important;top:54px!important;transform:none!important}

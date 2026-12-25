@@ -32,7 +32,7 @@ Il dit ce qu'est le jeu, comment le code est rangé, et ce qui ne suit pas tout 
 Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluetooth **Retro Fighters Brawler64** (style N64) ou au clavier et à la souris.
 
 - **Jouer** : ouvrir `index.html` (dossier complet), ou `Les-Gribouilleurs.html` (un seul fichier qui marche hors ligne).
-- **Modes** : 1 joueur, 4 joueurs (écran en 4 : J1 en haut à gauche, J2 en haut à droite, J3 en bas à gauche, J4 en bas à droite, une manette chacun, caméras `cams`, affichages `hud1` à `hud4`), ou 2 joueurs en écran coupé à l'horizontale (en haut la 1re manette, en bas la 2e manette ; s'il n'y a qu'une manette, le joueur 2 joue au clavier et à la souris), en coopération. Les deux manettes partagent le même réglage ; les menus répondent aux deux. Code : `getPads`, `readPad`, entrées `inPad` (joueur 1), `inP2` (2e manette + clavier), `inPads` (menus).
+- **Modes** : 1 joueur, 3 joueurs (deux écrans en haut, un grand en bas ; le grand change de joueur à chaque vague : `places`, `tournerPlaces`, angle de vue `FOV_LARGE` ; classe CSS `trio`), 4 joueurs (écran en 4 : J1 en haut à gauche, J2 en haut à droite, J3 en bas à gauche, J4 en bas à droite, une manette chacun, caméras `cams`, affichages `hud1` à `hud4`), ou 2 joueurs en écran coupé à l'horizontale (en haut la 1re manette, en bas la 2e manette ; s'il n'y a qu'une manette, le joueur 2 joue au clavier et à la souris), en coopération. Les deux manettes partagent le même réglage ; les menus répondent aux deux. Chaque joueur garde sa manette toute la partie, même si une autre s'éteint (`padsJoueurs`, `padDe`). Code : `getPads`, `readPad`, entrées `inPad` (joueur 1), `inP2` (2e manette + clavier), `inPads` (menus).
   Tirer sur son copain le fait rapetisser pendant 5 s. Tirer sur les méchants **ne fait plus grandir** : c'est retiré à la demande.
 - **Difficulté** : Facile, Normal, Invincible (aucun dégât, munitions illimitées).
 - **Mondes** :
@@ -53,10 +53,11 @@ Il se joue dans un navigateur (Chrome ou Safari) sur Mac, avec une manette Bluet
 - **Vue à la 1re personne** façon GoldenEye : touches R ou V, ou R sur la manette (à pied et dans les véhicules) ; en 1re personne, C haut / C bas lèvent ou baissent la tête.
 - **Règles de temps** (réglables en haut de la partie « temps » de `js/jeu.js`, constante `TEMPS`) :
   - un **chrono** en bas à gauche, toujours affiché, compte le temps de jeu (il passe au rouge pendant la dernière minute) ;
-  - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes` ; `sansPause` : dates AAAA-MM-JJ où elle est retirée pour la journée) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro ;
-  - toutes les 5 minutes, écran « Au tour de ton frère » : **pause de 60 secondes avec décompte** (`tourPauseSecondes`), puis bouton OK ; la pause tient aussi après un rechargement ;
+  - après **10 minutes de jeu, pause obligatoire de 10 minutes** (`jeuMinutes`, `pauseMinutes` ; `sansPause` : dates AAAA-MM-JJ où elle est retirée pour la journée) : écran avec compte à rebours, rien d'autre n'est possible ; elle tient même si on recharge la page. S'arrêter 10 minutes de soi-même (menu, jeu fermé) compte aussi comme une pause : le chrono repart de zéro. **À 3 joueurs, la pause ne dure que 1 minute** (`pauseMinutes3`) ;
+  - toutes les 5 minutes, écran « Au tour de ton frère » : **pause de 60 secondes avec décompte** (`tourPauseSecondes`), puis bouton OK ; la pause tient aussi après un rechargement. Pas à 3 joueurs : tout le monde joue déjà ;
   - le jeu s'éteint à 20 h et se rallume à 7 h ; exception possible pour un soir précis avec `sansExtinction` (dates AAAA-MM-JJ) : ce soir-là le jeu reste allumé jusqu'à minuit ;
   - un **code secret** (`CODE_NUIT`), à taper au clavier sur l'écran « Bonne nuit », rouvre le jeu jusqu'à 7 h ; les pauses de jeu restent actives ;
+  - **mode forcé** : `make run-force` (ou `?force` au bout de l'adresse, constante `FORCE`) enlève toutes ces limites, pour cette fenêtre seulement ; le chrono enregistré n'y touche pas ;
   - prévenu pendant les 2 dernières minutes, compte à rebours pendant les 30 dernières secondes.
 - **Atelier des dessins** : prendre en photo un nouveau dessin, régler la découpe, en faire un héros ou un méchant (voir section 7 pour une limite).
 - **Régler la manette** : un écran demande d'appuyer sur chaque bouton, l'un après l'autre : stick, A (saut, jetpack, moteur de l'avion), Z (tir et missiles), B (entrer / sortir d'un véhicule), R (vue), L (changer d'arme), C haut, C bas, C gauche, C droite, Start. Plus de bouton Recharger (automatique). Les 4 boutons C sont des actions à part (`cup`, `cdown`, `cleft`, `cright`) : C haut / C bas = lever / baisser la tête en 1re personne, monter / descendre en hélicoptère et en sous-marin, C gauche / C droite = pas chassés.
@@ -217,7 +218,7 @@ Installation, une seule fois : `pip install playwright pillow && playwright inst
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `make run` | ouvre `index.html` en plein écran dans Brave Browser (fenêtre à part, profil dans `~/.gribouilleurs-brave`) (`make run-unique` : le fichier unique ; `make build`, `make test` : raccourcis des deux lignes suivantes) |
+| `make run` | ouvre `index.html` en plein écran dans Brave Browser (fenêtre à part, profil dans `~/.gribouilleurs-brave`) (`make run-force` : sans limite de temps ; `make run-unique` : le fichier unique ; `make build`, `make test` : raccourcis des deux lignes suivantes) |
 | `python3 outils/fichier_unique.py` | fabrique `Les-Gribouilleurs.html` (tout-en-un, hors ligne) ; `--cdn` pour un fichier plus léger qui charge le moteur 3D depuis internet |
 | `python3 outils/tester.py` | lance chaque monde (dont `mer`, la bataille navale) dans un Chrome invisible, signale les erreurs, prend des captures dans `outils/captures/` |
 | `python3 outils/tester_vibrations.py` | vérifie les vibrations avec de fausses manettes (tirs, coups, chute, atterrissage, jetpack, 2 joueurs) |

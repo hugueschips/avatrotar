@@ -494,6 +494,13 @@ function setIn(o,f,t,st,lk,act){o.fwd=clamp(f,-1,1);o.turn=clamp(t,-1,1);o.straf
 /* manettes branchées, dans l'ordre où le navigateur les a vues : la 1re pour le joueur 1, la 2e pour le joueur 2, etc. (jusqu'à 4) */
 function getPads(){const ps=navigator.getGamepads?navigator.getGamepads():[];const a=[];for(const p of ps)if(p&&p.connected)a.push(p);return a.sort((x,y)=>x.index-y.index)}
 function getPad(){return getPads()[0]||null}
+/* À plusieurs, chaque joueur garde SA manette pendant toute la partie : si une manette s'éteint, les autres ne changent pas de joueur.
+   padDe[i] : numéro (index du navigateur) de la manette du joueur i+1. Une manette rallumée va au joueur qui n'en a plus. */
+let padDe=[];
+function padsJoueurs(){const ps=getPads();if(players.length<2)return ps;const la=i=>ps.find(p=>p.index===i);
+ for(const p of ps){if(padDe.slice(0,players.length).includes(p.index))continue;const k=players.findIndex((_,i)=>!la(padDe[i]));if(k<0)break;padDe[k]=p.index}
+ return players.map((_,i)=>la(padDe[i])||null)}
+function etiquettes(){const ps=padsJoueurs(),N=['1re','2e','3e','4e'];players.forEach((P,i)=>{P.hud.tag.textContent='Joueur '+(i+1)+' · '+(ps[i]?(i?N[i]+' manette':'manette'):i===1?'clavier + souris (clique pour viser)':'pas de manette : allume-la')})}
 function entryDown(gp,e){if(typeof e==='number'){const b=gp.buttons[e];return!!b&&(b.pressed||b.value>.5)}return(gp.axes[e.a]||0)*e.s>.5}
 function pollInput(){
  const locked=document.pointerLockElement===renderer.domElement;
@@ -501,7 +508,7 @@ function pollInput(){
  if(locked){if(keys.KeyD)ks+=1;if(keys.KeyA)ks-=1}else{if(keys.KeyD)kt+=1;if(keys.KeyA)kt-=1}
  const look=mouseDX*.0026;mouseDX=0;
  const ka={};for(const a of ACTIONS)ka[a]=KB[a].some(k=>keys[k]);if(wheelSw){ka.switch=true;wheelSw=false}
- const pads=getPads(),rd=pads.map(readPad),none={f:0,t:0,s:0,c:0,a:{}};const r1=rd[0]||none,r2=rd[1]||none,r3=rd[2]||none,r4=rd[3]||none;
+ const pads=getPads(),pj=padsJoueurs(),rd=pads.map(readPad),none={f:0,t:0,s:0,c:0,a:{}};const[r1,r2,r3,r4]=[0,1,2,3].map(k=>{const i=pads.indexOf(pj[k]);return i<0?none:rd[i]});
  const or=(...l)=>{const o={};for(const a of ACTIONS)o[a]=l.some(x=>x[a]);return o};
  setIn(inKB,kf,kt,ks,look,ka);setIn(inPad,r1.f,r1.t,r1.s,0,r1.a);setIn(inPad2,r2.f,r2.t,r2.s,0,r2.a);
  // joueur 2 : 2e manette + clavier/souris ; menus : toutes les manettes ; à 1 joueur : tout
@@ -529,7 +536,7 @@ addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domEl
 addEventListener('wheel',()=>{if(state==='play')wheelSw=true},{passive:true});
 addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
 let padSeen='';
-function padChip(){const ps=getPads(),gp=ps[0]||null,chip=$('#chip');const id=ps.map(p=>p.index+p.id).join('|');if(id===padSeen)return;padSeen=id;
+function padChip(){const ps=getPads(),gp=ps[0]||null,chip=$('#chip');const id=ps.map(p=>p.index+p.id).join('|');if(id===padSeen)return;padSeen=id;if(players.length>1)etiquettes();
  if(ps.length>1)chip.textContent=ps.length+' manettes : la 1re pour le joueur 1, la 2e pour le joueur 2'+(ps.length>2?', etc.':'');
  else if(gp){chip.textContent='Manette : '+gp.id.replace(/\(.*?\)/g,'').trim().slice(0,40);if(!MAISON&&!store.get('grib.map',null))chip.textContent+=' — règle-la dans le menu'}
  else chip.textContent='Pas de manette : allume-la et appuie sur un bouton';
@@ -541,8 +548,8 @@ function padChip(){const ps=getPads(),gp=ps[0]||null,chip=$('#chip');const id=ps
 let vibOn=store.get('grib.vib',true);const vibCur={};
 // force de chaque arme : [fort, léger, durée en ms]
 const VIBW={pexp:[1,1,450],noel:[.25,.4,80],prout:[.12,.3,70],sabre:[.35,.55,110],bulles:[0,.22,40],eau:[0,.18,35],confettis:[.4,.5,110],laser:[.04,.3,35],calf:[.22,.42,45],lqp:[.6,.45,170],flamme:[.28,.4,60],roquettes:[.85,.6,220],explo:[.3,.45,70],tomates:[.5,.35,150],grenades:[.35,.25,100],trounoir:[.35,.25,100]};
-// à 2 joueurs, le joueur 1 a la 1re manette et le joueur 2 la 2e ; sinon, la 1re manette
-function vibPad(P){const ps=getPads();return(P&&players.length>1?ps[P.idx]:ps[0])||null}
+// à plusieurs, la manette du joueur ; sinon, la 1re manette
+function vibPad(P){return(P&&players.length>1?padsJoueurs()[P.idx]:getPad())||null}
 function vib(P,s,w,ms){vibGp(vibPad(P),s,w,ms)}
 function vibGp(gp,s,w,ms){if(!vibOn||!gp)return;const now=performance.now(),k=gp.index,c=vibCur[k],m=Math.max(s,w);
  if(c&&now<c.end&&m<c.m*.9)return;vibCur[k]={end:now+ms,m};s=Math.min(1,s);w=Math.min(1,w);
@@ -554,7 +561,7 @@ function vibStop(){for(const gp of(navigator.getGamepads?navigator.getGamepads()
 function vibShot(P,w){const v=VIBW[w];if(v)vib(P,v[0],v[1],v[2]);else{const d=WD[w]||{};const p=Math.min(1,((d.dmg||1)*(d.count||1)+(d.splash||0))/9);vib(P,p*.8,.2+p*.4,50+p*150)}}
 
 /* ---------------- jeu ---------------- */
-let state='menu',player=null,players=[],mode=store.get('grib.mode',1),hero2Id=store.get('grib.hero4','k1'),hero3Id=store.get('grib.hero5','k1'),hero4Id=store.get('grib.hero6','k1'),curShooter=null,bots=[],shots=[],items=[],spots=[],wave=0,score=0,waveT=0,spawnQ=0,shake=0,menuT=0;
+let state='menu',player=null,players=[],mode=store.get('grib.mode',1),hero2Id=store.get('grib.hero4','k1'),hero3Id=store.get('grib.hero5','k10'),hero4Id=store.get('grib.hero6','k1'),curShooter=null,bots=[],shots=[],items=[],spots=[],wave=0,score=0,waveT=0,spawnQ=0,shake=0,menuT=0;
 let P0={x:0,z:-13};
 let spawnPts=[[-25,-25],[25,-25],[-25,25],[25,25],[0,-27],[0,27],[-27,8],[27,-8]];
 const spotDefs_old=[{x:5,z:-16,w:'explo'},{x:-5,z:-16,w:'lqp'},{x:-22,z:-5,w:'eau'},{x:22,z:5,w:'confettis'},{x:0,z:0,y:1.2,w:'lqp'},{x:-20,z:20,y:1.8,w:'tomates'},{x:20,z:-20,y:1.8,w:'explo'}];
@@ -597,14 +604,19 @@ function startGame(){
  audioOn();setWorld(curWorld);clearFX();resetTanks();for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const it of items)scene.remove(it.m);items=[];
  for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;
  for(const b of startCrates)reviveBox(b);makeSpots();
- players=mode===4?[newPlayer(0,heroId,-2.4),newPlayer(1,hero2Id,-.8),newPlayer(2,hero3Id,.8),newPlayer(3,hero4Id,2.4)]:mode===2?[newPlayer(0,heroId,-1.6),newPlayer(1,hero2Id,1.6)]:[newPlayer(0,heroId,0)];player=players[0];input=inAll;document.body.classList.toggle('duo',players.length>1);document.body.classList.toggle('quad',players.length>2);
- {const n=getPads().length;huds[0].tag.textContent='Joueur 1 · manette';huds[1].tag.textContent=n>1?'Joueur 2 · 2e manette':'Joueur 2 · clavier + souris (clique pour viser)';huds[2].tag.textContent='Joueur 3 · 3e manette'+(n>2?'':' (pas branchée)');huds[3].tag.textContent='Joueur 4 · 4e manette'+(n>3?'':' (pas branchée)')}
+ players=mode===4?[newPlayer(0,heroId,-2.4),newPlayer(1,hero2Id,-.8),newPlayer(2,hero3Id,.8),newPlayer(3,hero4Id,2.4)]:mode===3?[newPlayer(0,heroId,2),newPlayer(1,hero2Id,0),newPlayer(2,hero3Id,-2)]:mode===2?[newPlayer(0,heroId,-1.6),newPlayer(1,hero2Id,1.6)]:[newPlayer(0,heroId,0)];player=players[0];input=inAll;document.body.classList.toggle('duo',players.length>1);document.body.classList.toggle('quad',players.length>3);document.body.classList.toggle('trio',players.length===3);
+ padDe=[];etiquettes();places=[0,1,2];placer();
  villQ=[];villQdone=false;playT=0;wave=startWave-1;score=0;spawnQ=0;waveT=1.2;
  for(const Q of players){player=Q;const c=camGoal();Q.cam.position.copy(c.pos);Q.camLook.copy(c.look)}player=players[0];
  setState('play');for(const Q of players)renderHearts(Q);
 }
 function reviveBox(b){if(!b.dead)return;for(const Q of players){const p=Q.pos;if(p.x>b.min.x-.6&&p.x<b.max.x+.6&&p.z>b.min.z-.6&&p.z<b.max.z+.6)return}b.dead=false;b.hp=b.type==='crate'?3:1;if(b.noelG)b.noelG.visible=true;else b.mesh.visible=true}
-function nextWave(){wave++;banner('Vague '+wave);const D=DIFF[diff];spawnQ=Math.min(12,D.count+wave);for(const b of startCrates)reviveBox(b);if(wave>1)dropItem('heart',curWorld==='mer'?{x:P0.x+rnd(-3,3),y:P0.y+1.2,z:P0.z+rnd(3,7)}:{x:rnd(-4,4),y:1.2,z:rnd(-4,4)})}
+/* 3 joueurs : deux petits écrans en haut, un grand en bas sur toute la largeur. places = [haut gauche, haut droite, bas] (numéros des joueurs).
+   Pour que ce soit juste, le grand écran change de joueur à chaque vague ; seuls deux joueurs échangent leur place, le 3e ne bouge pas. */
+let places=[0,1,2];const FOV=62,FOV_LARGE=46;
+function placer(){for(let i=0;i<3;i++){const c=huds[i].el.classList;c.remove('pl0','pl1','pl2');if(players.length===3)c.add('pl'+places.indexOf(i))}}
+function tournerPlaces(){const suivant=(places[2]+1)%3,k=places.indexOf(suivant);places[k]=places[2];places[2]=suivant;placer();huds[suivant].banner.textContent='Vague '+wave+' : à toi le grand écran !'}
+function nextWave(){wave++;banner('Vague '+wave);if(players.length===3&&wave>startWave)tournerPlaces();const D=DIFF[diff];spawnQ=Math.min(12,D.count+wave);for(const b of startCrates)reviveBox(b);if(wave>1)dropItem('heart',curWorld==='mer'?{x:P0.x+rnd(-3,3),y:P0.y+1.2,z:P0.z+rnd(3,7)}:{x:rnd(-4,4),y:1.2,z:rnd(-4,4)})}
 /* Méchants : au début de la partie, un de chaque dessin des enfants (ordre au hasard), puis au hasard */
 let villQ=[],villQdone=false;
 function spawnBot(force){
@@ -1642,7 +1654,7 @@ function renderHearts(P){P=P||player;const el=P.hud.hearts;if(P.ko>0){el.innerHT
 let banT=0;function banner(t,small){for(const h of huds){const el=h.banner;el.textContent=t;el.style.fontSize=small?'clamp(22px,3.5vw,38px)':'';el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}}
 function setState(s){state=s;if(s!=='play')vibStop();setNav(null);if(s!=='play'&&eng)eng.g.gain.value=0;for(const sc of document.querySelectorAll('.screen'))sc.hidden=sc.id!==s;document.body.classList.toggle('playing',s==='play'||s==='pause'||s==='over'||s==='turn'||(s==='rest'&&players.length>0));if(s==='menu')renderMenu();if(s==='atelier')renderAtelier();if(s==='remap')remapIdle();if(s!=='play')for(const h of huds)h.prompt.textContent='';if(s!=='play'){try{document.exitPointerLock()}catch(e){}}}
 function cardHTML(c,sel,del){return`<button class="pick${sel?' on':''}" data-id="${esc(c.id)}"><img src="${esc(c.url)}" alt=""><span>${esc(c.name)}</span>${del?`<i class="del" data-del="${esc(c.id)}">Supprimer</i>`:''}</button>`}
-function renderMenu(){for(const b of document.querySelectorAll('[data-vib]'))b.classList.toggle('on',(b.dataset.vib==='1')===vibOn);for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero3Id))hero3Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero4Id))hero4Id=heroes()[0].id;$('#p2box').hidden=mode<2;$('#p3box').hidden=$('#p4box').hidden=mode<4;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');$('#heroPick3').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero3Id)).join('');$('#heroPick4').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero4Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode>1?'Joueur 1 (1re manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime'],['flamme','Lance-flamme'],['pexp','Pistolet explosif'],['noel','Pisto-Noël']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
+function renderMenu(){for(const b of document.querySelectorAll('[data-vib]'))b.classList.toggle('on',(b.dataset.vib==='1')===vibOn);for(const b of document.querySelectorAll('[data-world]'))b.classList.toggle('on',b.dataset.world===curWorld);$('#wNum').textContent=startWave;$('#wHint').textContent=`≈ ${Math.min(12,DIFF[diff].count+startWave)} méchants pour commencer`;if(!heroes().some(c=>c.id===hero2Id))hero2Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero3Id))hero3Id=heroes()[0].id;if(!heroes().some(c=>c.id===hero4Id))hero4Id=heroes()[0].id;$('#p2box').hidden=mode<2;$('#p3box').hidden=mode<3;$('#p4box').hidden=mode<4;$('#heroPick2').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero2Id)).join('');$('#heroPick3').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero3Id)).join('');$('#heroPick4').innerHTML=heroes().map(c=>cardHTML(c,c.id===hero4Id)).join('');for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('on',+b.dataset.mode===mode);$('#p1label').textContent=mode>1?'Joueur 1 (1re manette)':'Choisis ton héros';$('#weps').innerHTML=[['prout','Pisto-prout'],['sabre','Sabre laser'],['lqp','Lance-qui-pète'],['calf','Calfitteuse ultime'],['flamme','Lance-flamme'],['pexp','Pistolet explosif'],['noel','Pisto-Noël']].map(([k,n])=>`<figure><img src="${esc(KID[k])}" alt=""><figcaption>${n}</figcaption></figure>`).join('');if(!heroes().some(c=>c.id===heroId))heroId=heroes()[0].id;$('#heroPick').innerHTML=heroes().map(c=>cardHTML(c,c.id===heroId)).join('');for(const b of document.querySelectorAll('[data-diff]'))b.classList.toggle('on',b.dataset.diff===diff);showMenuHero()}
 let menuFig=null;function showMenuHero(){if(menuFig)disposeFigure(menuFig);const ch=chars.find(c=>c.id===heroId);menuFig=buildFigure(ch,1.75);menuFig.group.position.set(0,1.2,-2)}
 function pickHero(id){heroId=id;store.set('grib.hero3',id);renderMenu()}
 $('#heroPick').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)pickHero(b.dataset.id)});
@@ -1658,7 +1670,7 @@ $('#bPlay').onclick=()=>{if(menuFig){disposeFigure(menuFig);menuFig=null}startGa
 $('#bAtelier').onclick=()=>setState('atelier');$('#bRemap').onclick=()=>setState('remap');
 $('#bResume').onclick=()=>setState('play');$('#bQuit').onclick=$('#bMenu2').onclick=()=>{cleanupToMenu()};
 $('#bAgain').onclick=()=>startGame();
-function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo','quad');setState('menu')}
+function cleanupToMenu(){clearFX();resetTanks();for(const s2 of spots)scene.remove(s2.g);spots=[];for(const it of items)scene.remove(it.m);items=[];for(const b of bots)killBot(b,true);bots=[];for(const s of shots)scene.remove(s.m);shots=[];for(const Q of players){disposeFigure(Q.F);if(Q.vmG)vmScene.remove(Q.vmG)}players=[];player=null;document.body.classList.remove('duo','quad','trio');setState('menu')}
 $('#keysHelp').innerHTML=[['Stick / ZQSD','avancer, reculer, tourner'],['Saut / Espace','sauter (les trampolines font voler !)'],['Tir / F','tirer, garder appuyé'],['Passer dessus','prendre une arme ou un jetpack par terre'],['C gauche / C droite','pas de côté'],['Changer d\'arme / L / Tab','changer d\'arme (on recharge tout seul)'],['B / E','monter dans un véhicule ou en sortir (en vol : parachute)'],['Avion','A = moteur, stick haut / bas = monter / descendre'],['Hélicoptère','A ou C haut monte, C bas descend'],['Saut maintenu (bouton A)','voler avec le jetpack'],['Saut dans le char','klaxon !'],['Souris (joueur 2)','clic sur le jeu pour viser, clic gauche tirer, clic droit ou molette changer d\'arme, A/D pas de côté'],['Vue / R ou V','1re ou 3e personne, à pied ou en véhicule ; en 1re personne, C haut / C bas lèvent ou baissent la tête, comme GoldenEye'],['Pause / Échap / P','pause']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 
 /* ---------------- atelier ---------------- */
@@ -1703,7 +1715,10 @@ addEventListener('gamepadconnected',()=>{padSeen='?';padChip()});addEventListene
 
 /* ---------------- boucle ---------------- */
 /* ---------------- temps de jeu : chacun son tour + extinction à 20 h ---------------- */
-const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,sansPause:['2026-12-12'],extinction:[20,0],reveil:[7,0],sansExtinction:['2026-12-12'],avertirSecondes:120,compteSecondes:30};
+const TEMPS={tourMinutes:5,tourPauseSecondes:60,jeuMinutes:10,pauseMinutes:10,pauseMinutes3:1,sansPause:['2026-12-12'],extinction:[20,0],reveil:[7,0],sansExtinction:['2026-12-12'],avertirSecondes:120,compteSecondes:30};
+/* Mode forcé (make run-force, ou « ?force » au bout de l'adresse) : aucune limite de temps, ni tour de rôle, ni pause, ni extinction.
+   Le chrono enregistré n'est ni lu ni modifié : une pause en cours attend toujours au prochain lancement normal. */
+const FORCE=new URLSearchParams(location.search).has('force');
 let playT=0,cfStep='';
 function turnChime(){beep(660,660,.18,'sine',.08);setTimeout(()=>beep(880,880,.18,'sine',.08),180);setTimeout(()=>beep(1320,1320,.3,'sine',.08),360)}
 $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
@@ -1711,28 +1726,29 @@ $('#bTurnOk').onclick=()=>{playT=0;setState(players.length?'play':'menu')};
    sansPause : jours (AAAA-MM-JJ, heure du Mac) sans pause obligatoire ; le lendemain elle revient toute seule.
    CH est gardé dans le navigateur (grib.chrono) : recharger la page ne remet pas le chrono à zéro et ne fait pas sauter la pause.
    jeu : secondes jouées ; vu : dernier instant joué ; fin : heure de fin de la pause obligatoire (ms).
-   Une absence aussi longue que la pause (menu, jeu fermé) compte comme une pause : le chrono repart de zéro. */
-const CH=Object.assign({jeu:0,vu:0,fin:0,tour:0},store.get('grib.chrono',{}));let chSaveT=0;
-const chSave=()=>store.set('grib.chrono',CH),mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-addEventListener('storage',e=>{if(e.key==='grib.chrono')Object.assign(CH,store.get('grib.chrono',{}))});
-function goRest(){setState('rest');if(window.__jg)__jg.gain.value=0;if(window.__wg)__wg.gain.value=0;$('#bRestOk').hidden=true;$('#restH').textContent='Pause obligatoire !';$('#restS').textContent=`Ça fait ${TEMPS.jeuMinutes} minutes que tu joues. Va te dégourdir les jambes ! Le jeu revient dans :`}
+   Une absence aussi longue que la pause (menu, jeu fermé) compte comme une pause : le chrono repart de zéro.
+   À 3 joueurs (trois), la pause obligatoire ne dure que TEMPS.pauseMinutes3, et il n'y a pas de tour de rôle : tout le monde joue déjà. */
+const CH=Object.assign({jeu:0,vu:0,fin:0,tour:0,trois:false},FORCE?{}:store.get('grib.chrono',{}));let chSaveT=0;
+const chSave=()=>FORCE||store.set('grib.chrono',CH),mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+addEventListener('storage',e=>{if(e.key==='grib.chrono'&&!FORCE)Object.assign(CH,store.get('grib.chrono',{}))});
+function goRest(){setState('rest');if(window.__jg)__jg.gain.value=0;if(window.__wg)__wg.gain.value=0;$('#bRestOk').hidden=true;$('#restH').textContent='Pause obligatoire !';$('#restS').textContent=`Ça fait ${TEMPS.jeuMinutes} minutes que ${CH.trois?'vous jouez. Allez vous dégourdir':'tu joues. Va te dégourdir'} les jambes ! Le jeu revient dans :`}
 /* changement de joueur toutes les TEMPS.tourMinutes : pause de TEMPS.tourPauseSecondes avec décompte avant le bouton OK (CH.tour : heure de fin, gardée elle aussi) */
 function goTurn(){setState('turn');$('#bTurnOk').hidden=true;$('#turnT').hidden=false;$('#turnT').textContent=String(TEMPS.tourPauseSecondes);$('#turnS').textContent=`Ça fait ${TEMPS.tourMinutes} minutes que tu joues. Petite pause, puis c'est au tour de ton frère :`}
 function turnReady(){$('#turnT').hidden=true;$('#turnS').textContent='Passe la manette à ton frère, puis clique sur OK.';$('#bTurnOk').hidden=false;turnChime()}
 function restDone(){$('#restH').textContent='C\'est reparti !';$('#restS').textContent='La pause est finie, tu peux rejouer.';$('#restT').textContent='0:00';const b=$('#bRestOk');b.textContent=players.length?'Reprendre':'OK';b.hidden=false;turnChime()}
 $('#bRestOk').onclick=()=>{playT=0;ambience();setState(players.length?'play':'menu')};
 const jourMac=()=>{const d=new Date(),p2=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-function chronoTick(raw){const now=Date.now(),lim=(TEMPS.sansPause||[]).includes(jourMac())?0:TEMPS.jeuMinutes*60,pause=TEMPS.pauseMinutes*60000,el=$('#chrono');
+function chronoTick(raw){const now=Date.now(),lim=FORCE||(TEMPS.sansPause||[]).includes(jourMac())?0:TEMPS.jeuMinutes*60,pauseMs=()=>(CH.trois?TEMPS.pauseMinutes3:TEMPS.pauseMinutes)*60000,el=$('#chrono');
  if(!lim&&CH.fin){CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}
  if(CH.tour&&!CH.fin){if(now<CH.tour){if(state!=='turn'&&state!=='night')goTurn();const t=String(Math.ceil((CH.tour-now)/1000));if($('#turnT').textContent!==t)$('#turnT').textContent=t}
   else{CH.tour=0;chSave();if(state==='turn')turnReady()}}
  if(CH.fin){if(now<CH.fin){if(state!=='rest'&&state!=='night')goRest();const t=mmss((CH.fin-now)/1000+.999);if($('#restT').textContent!==t)$('#restT').textContent=t}
   else{CH.fin=0;CH.jeu=0;chSave();if(state==='rest')restDone()}}
- else if(state==='play'){if(now-CH.vu>pause)CH.jeu=0;const avant=CH.jeu;CH.jeu+=Math.min(raw,.5);CH.vu=now;
+ else if(state==='play'){if(now-CH.vu>pauseMs())CH.jeu=0;CH.trois=players.length===3;const avant=CH.jeu;CH.jeu+=Math.min(raw,.5);CH.vu=now;
   if(lim&&avant<lim-60&&CH.jeu>=lim-60){banner('Pause dans 1 minute !',true);beep(520,520,.25,'triangle',.08);setTimeout(()=>beep(520,520,.25,'triangle',.08),300)}
-  if(lim&&CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pause;chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
- else if(CH.jeu&&now-CH.vu>pause){CH.jeu=0;chSave()}
- const txt='⏱ '+mmss(CH.jeu);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',lim>0&&CH.jeu>=lim-60);el.hidden=state==='night'}
+  if(lim&&CH.jeu>=lim){CH.jeu=lim;CH.fin=now+pauseMs();chSave();turnChime();goRest()}else if(now-chSaveT>2000){chSaveT=now;chSave()}}
+ else if(CH.jeu&&now-CH.vu>pauseMs()){CH.jeu=0;chSave()}
+ const txt='⏱ '+mmss(CH.jeu)+(FORCE?' · sans limite':'');if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('late',lim>0&&CH.jeu>=lim-60);el.hidden=state==='night'}
 /* code secret : rouvre le jeu après l'extinction, jusqu'au prochain réveil (grib.nuit : heure de fin, en ms). Majuscules, accents et apostrophes sont ignorés. */
 const CODE_NUIT='Je veux quand même';
 let nuitOK=+store.get('grib.nuit',0)||0,avantNuit='menu',muetAvant=false;
@@ -1745,7 +1761,7 @@ function nightTry(){const i=$('#nightCode');if(state!=='night')return;
 $('#bNightOk').onclick=nightTry;$('#nightCode').addEventListener('keydown',e=>{if(e.key==='Enter')nightTry()});
 function goNight(){avantNuit=state;muetAvant=muted;$('#nightCode').value='';$('#nightMsg').textContent='';try{engineStop()}catch(e){}muted=true;try{ambience()}catch(e){}$('#curfew').hidden=true;$('#countdown').hidden=true;setState('night')}
 /* sansExtinction : soirs (AAAA-MM-JJ, heure du Mac) où le jeu ne s'éteint pas à 20 h mais à minuit ; le lendemain, la règle normale reprend */
-function curfewTick(){const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60,p2=n=>String(n).padStart(2,'0');let stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60;
+function curfewTick(){if(FORCE)return;const d=new Date(),now=d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000,wake=TEMPS.reveil[0]*3600+TEMPS.reveil[1]*60,p2=n=>String(n).padStart(2,'0');let stop=TEMPS.extinction[0]*3600+TEMPS.extinction[1]*60;
  if(stop>wake&&(TEMPS.sansExtinction||[]).includes(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())))stop=86400;
  const night=stop>wake?(now>=stop||now<wake):(now>=stop&&now<wake);
  if(night&&Date.now()>=nuitOK){if(state!=='night')goNight();return}
@@ -1772,7 +1788,7 @@ function autoQuality(dt){if(state!=='play'||qLvl>=2)return;qT+=dt;qN++;if(qT<3)r
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;menuT+=dt;curfewTick();chronoTick(raw);
  pollInput();padChip();
  updateWorld(dt,menuT);jungleTick(dt);autoQuality(Math.min(raw,.5));
- if(state==='play'){playT+=dt;if(playT>=TEMPS.tourMinutes*60){playT=0;CH.tour=Date.now()+TEMPS.tourPauseSecondes*1000;chSave();goTurn();turnChime()}else{update(dt);if(state==='play'||state==='over')updateCamera(dt)}}
+ if(state==='play'){playT=FORCE||players.length===3?0:playT+dt;if(playT>=TEMPS.tourMinutes*60){playT=0;CH.tour=Date.now()+TEMPS.tourPauseSecondes*1000;chSave();goTurn();turnChime()}else{update(dt);if(state==='play'||state==='over')updateCamera(dt)}}
  else if(state==='turn'||state==='night'||state==='rest'){if(state!=='night')padNav(dt)}
  else if(state==='pause'){if(input.pressed.pause)setState('play');else padNav(dt)}
  else if(state==='over'){padNav(dt);updateBots0(dt)}
@@ -1782,7 +1798,7 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000,dt=Ma
  updateParts(dt);updateBooms(dt);updateGas(dt);updateCut(dt);updateSmoke(dt);
  renderAll()}
 function sunAt(P){sun.position.set(P.pos.x+16,P.pos.y+34,P.pos.z+9);sun.target.position.copy(P.pos);sun.target.updateMatrixWorld()}
-function setAspect(c,a){if(Math.abs(c.aspect-a)>1e-3){c.aspect=a;c.updateProjectionMatrix()}}
+function setAspect(c,a,f=FOV){if(Math.abs(c.aspect-a)>1e-3||c.fov!==f){c.aspect=a;c.fov=f;c.updateProjectionMatrix()}}
 const _wrapMv=[];
 function wrapView(P){const SW=WCUR&&WCUR.wrap&&WCUR.stat?WCUR:null;if(!WRAP||!P||!SW)return;const px=P.pos.x,pz=P.pos.z,im=v=>WRAP*Math.round(v/WRAP);
  for(const s of SW.stat){s.o.position.x=s.bx+im(px-s.cx);s.o.position.z=s.bz+im(pz-s.cz)}if(SW===W5)W5.water.position.set(Math.round(px/40)*40,0,Math.round(pz/40)*40);if(SW.follow)for(const f of SW.follow){f.o.position.x=f.sx?Math.round(px/f.sx)*f.sx:f.bx+im(px-f.bx);f.o.position.z=f.sz?Math.round(pz/f.sz)*f.sz:f.bz+im(pz-f.bz)}
@@ -1791,7 +1807,7 @@ function wrapView(P){const SW=WCUR&&WCUR.wrap&&WCUR.stat?WCUR:null;if(!WRAP||!P|
 function wrapBack(){for(let i=0;i<_wrapMv.length;i+=3){const o=_wrapMv[i];o.position.x-=_wrapMv[i+1];o.position.z-=_wrapMv[i+2]}_wrapMv.length=0}
 function renderAll(){const W=innerWidth,H=innerHeight,split=players.length>1&&(state==='play'||state==='pause'||state==='over'||state==='turn'||state==='rest'||state==='night');
  if(!split){setAspect(camera,W/H);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);if(players.length&&state!=='menu'&&state!=='atelier'&&state!=='remap')sunAt(players[0]);figVis(players[0]);if(players.length)wrapView(players[0]);seaView(camera);renderer.render(scene,camera);wrapBack();renderVM(players[0],camera);return}
- renderer.setScissorTest(true);const Q4=players.length>2,w=Q4?W/2:W,h=H/2;for(let i=0;i<players.length;i++){const P=players[i],x=Q4&&i%2?W/2:0,y=(Q4?i<2:i===0)?H/2:0;setAspect(P.cam,w/h);renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);sunAt(P);figVis(P);wrapView(P);seaView(P.cam);renderer.render(scene,P.cam);wrapBack();renderVM(P,P.cam)}renderer.setScissorTest(false)}
+ renderer.setScissorTest(true);const Q3=players.length===3,Q4=players.length>2,h=H/2;for(let i=0;i<players.length;i++){const P=players[i],pl=Q3?places.indexOf(i):i,large=Q3&&pl===2,w=Q4&&!large?W/2:W,x=Q4&&pl%2?W/2:0,y=(Q4?pl<2:pl===0)?H/2:0;setAspect(P.cam,w/h,large?FOV_LARGE:FOV);renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);sunAt(P);figVis(P);wrapView(P);seaView(P.cam);renderer.render(scene,P.cam);wrapBack();renderVM(P,P.cam)}renderer.setScissorTest(false)}
 function updateBots0(dt){for(const b of bots){b.walk+=dt*6;animFig(b.F,b.walk,.6,0,true);b.F.pivot.position.y=Math.abs(Math.sin(b.walk))*.4}}
 function orbit(dt){const a=menuT*.18;camera.position.set(Math.sin(a)*9,4.2,Math.cos(a)*9-2);camera.lookAt(0,2.1,-2);if(menuFig){menuFig.group.rotation.y=Math.sin(menuT*.8)*.6;menuFig.pivot.position.y=Math.abs(Math.sin(menuT*3))*.15}
  sun.position.set(16,34,9);sun.target.position.set(0,0,0)}

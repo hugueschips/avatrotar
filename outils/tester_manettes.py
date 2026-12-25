@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Vérifie les modes 2 et 4 joueurs avec plusieurs manettes (manettes simulées).
+"""Vérifie les modes 2, 3 et 4 joueurs avec plusieurs manettes (manettes simulées).
 
     python3 outils/tester_manettes.py
 
 La 1re manette doit faire bouger le joueur 1 seulement, la 2e manette le joueur 2 seulement,
 le clavier doit encore marcher pour le joueur 2, et Start sur la 2e manette doit mettre en pause.
 """
-import asyncio, sys
+import asyncio, os, sys
 from playwright.async_api import async_playwright
-from navigateur import ouvrir, RACINE
+from navigateur import ouvrir, MIDI, RACINE
 
 FAUSSES = """(()=>{const mk=i=>({index:i,id:'Manette test '+(i+1),connected:true,mapping:'standard',timestamp:0,
  axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});
@@ -75,6 +75,89 @@ async def main(page):
         await pg.wait_for_timeout(300)
         verif("A de la 2e manette reprend la partie", (await pg.evaluate("window.__grib()"))["state"] == "play")
 
+        for e in err:
+            print("   erreur :", e)
+        ok = ok and not err
+        await nav.close()
+
+        # ---- mode 3 joueurs ----
+        nav, pg, err = await ouvrir(p, page=page)
+        await pg.evaluate(FAUSSES.replace(",mk(3)]", "]"))
+        ev = lambda c: pg.evaluate("c=>window.__ev(c)", c)
+        await pg.click("[data-mode='3']")
+        verif("menu : 3 choix de héros", await pg.evaluate("['p2box','p3box','p4box'].map(i=>document.getElementById(i).hidden).join()") == "false,false,true")
+        await pg.click("[data-diff=invincible]")
+        await pg.click("#bPlay")
+        await pg.wait_for_timeout(2000)
+        verif("3 joueurs en jeu, 3 héros différents", await ev("players.length+'/'+new Set([heroId,hero2Id,hero3Id]).size") == "3/3")
+        RECT = "[1,2,3].map(i=>{const r=document.getElementById('hud'+i).getBoundingClientRect();return[r.left/innerWidth,r.top/innerHeight,r.width/innerWidth,r.height/innerHeight].map(v=>+v.toFixed(2)).join(' ')})"
+        HG, HD, BAS = "0 0 0.5 0.5", "0.5 0 0.5 0.5", "0 0.5 1 0.5"
+        verif("écran en 3 : J1 et J2 en haut, J3 en bas", await pg.evaluate(RECT) == [HG, HD, BAS])
+        verif("4e affichage caché", await pg.evaluate("getComputedStyle(document.getElementById('hud4')).display") == "none")
+
+        async def pousse(k):
+            a = await pg.evaluate(pos)
+            await pg.evaluate(f"window.__pads[{k}].axes[1]=-1")
+            await pg.wait_for_timeout(1200)
+            await pg.evaluate(f"window.__pads[{k}].axes[1]=0")
+            b = await pg.evaluate(pos)
+            return [dist(x, y) for x, y in zip(a, b)]
+
+        for k in range(3):
+            d = await pousse(k)
+            verif(f"manette {k+1} bouge le joueur {k+1} ({d[k]:.1f} m) et lui seul", d[k] > .5 and max(d[j] for j in range(3) if j != k) < .2)
+        await pg.screenshot(path=str(RACINE / "outils" / "captures" / "3-joueurs.png"))
+
+        # la 2e manette s'éteint : la 3e reste au joueur 3 ; rallumée, elle revient au joueur 2
+        await pg.evaluate("window.__m2=window.__pads[1];window.__pads[1]=null")
+        await pg.wait_for_timeout(300)
+        d = await pousse(2)
+        verif("2e manette éteinte : la 3e reste au joueur 3", d[2] > .5 and d[1] < .2)
+        await pg.evaluate("window.__pads[1]=window.__m2")
+        await pg.wait_for_timeout(300)
+        d = await pousse(1)
+        verif("2e manette rallumée : elle revient au joueur 2", d[1] > .5 and max(d[0], d[2]) < .2)
+
+        # le grand écran tourne à chaque vague : J1, puis J2, puis J3
+        for attendu in ([BAS, HD, HG], [HD, BAS, HG], [HD, HG, BAS]):
+            await ev("nextWave()")
+            verif("vague suivante : grand écran au joueur " + str(attendu.index(BAS) + 1), await pg.evaluate(RECT) == attendu)
+
+        # temps : pas de « tour de ton frère » ; pause de 1 minute après 10 minutes
+        await ev("playT=TEMPS.tourMinutes*60+1;0")
+        await pg.wait_for_timeout(300)
+        verif("pas d'écran « Au tour de ton frère »", (await pg.evaluate("window.__grib()"))["state"] == "play")
+        await ev("CH.jeu=TEMPS.jeuMinutes*60-.1;0")
+        await pg.wait_for_timeout(700)
+        r = await ev("({s:state,t:(CH.fin-Date.now())/1000})")
+        verif(f"pause obligatoire de 1 minute ({r['t']:.0f} s)", r["s"] == "rest" and 50 < r["t"] <= 60)
+        for e in err:
+            print("   erreur :", e)
+        ok = ok and not err
+        await nav.close()
+
+        # ---- mode forcé (make run-force) : aucune limite, même à 23 h avec une pause en cours ----
+        nav = await p.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        pg = await nav.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        await pg.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+        await pg.add_init_script(MIDI.replace("12,0,0,0", "23,0,0,0"))
+        url = (RACINE / page).as_uri()
+        await pg.goto(url)
+        await pg.wait_for_timeout(1200)
+        verif("lancement normal à 23 h : éteint", (await pg.evaluate("window.__grib()"))["state"] == "night")
+        await pg.evaluate("localStorage.setItem('grib.chrono',JSON.stringify({jeu:600,vu:Date.now(),fin:Date.now()+3e5,tour:0}))")
+        garde = await pg.evaluate("localStorage.getItem('grib.chrono')")
+        await pg.goto(url + "?force")
+        await pg.wait_for_timeout(1200)
+        await pg.click("[data-mode='1']")
+        await pg.click("#bPlay")
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("window.__ev('CH.jeu=TEMPS.jeuMinutes*60+5;playT=TEMPS.tourMinutes*60+5;0')")
+        await pg.wait_for_timeout(2500)
+        verif("mode forcé à 23 h : on joue, sans pause ni tour de rôle", (await pg.evaluate("window.__grib()"))["state"] == "play")
+        verif("mode forcé : la pause enregistrée n'est pas touchée", await pg.evaluate("localStorage.getItem('grib.chrono')") == garde)
         for e in err:
             print("   erreur :", e)
         ok = ok and not err

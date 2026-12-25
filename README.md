@@ -5,7 +5,7 @@ Un jeu de tir 3D (gentil) où les personnages, les méchants et plusieurs armes 
 ## Jouer
 
 - Ouvrir `index.html` dans **Chrome** : ça marche hors ligne, Three.js est inclus dans `lib/`.
-- Ou, depuis le dossier : `make run` l'ouvre directement en plein écran dans **Brave Browser** (fenêtre à part, Ctrl+Cmd+F pour sortir du plein écran, Cmd+Q pour quitter) (`make run-unique` pour le fichier unique, `make build` pour le reconstruire, `make test` pour les tests).
+- Ou, depuis le dossier : `make run` l'ouvre directement en plein écran dans **Brave Browser** (fenêtre à part, Ctrl+Cmd+F pour sortir du plein écran, Cmd+Q pour quitter) (`make run-force` : pareil mais sans aucune limite de temps, `make run-unique` pour le fichier unique, `make build` pour le reconstruire, `make test` pour les tests).
 - Manette Bluetooth (testé pour la Retro Fighters Brawler64) : menu **Régler la manette** la première fois (il demande aussi B, R pour la vue, L pour changer d'arme et les 4 boutons C).
 - Pas de compilation, pas de serveur : c'est du HTML/JS simple.
 
@@ -36,7 +36,7 @@ Dans les menus, le stick déplace le cadre bleu et A valide.
 
 ## Ce qu'il y a dedans
 
-- **Modes** : 1 joueur, 4 joueurs en écran coupé en 4 (une manette chacun), ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
+- **Modes** : 1 joueur, 3 joueurs en écran coupé en 3 (deux en haut, un grand en bas qui change de joueur à chaque vague ; une manette chacun), 4 joueurs en écran coupé en 4 (une manette chacun), ou 2 joueurs en écran coupé (1re manette en haut, 2e manette en bas ; sans 2e manette, le joueur 2 prend le clavier + la souris).
 - **Difficulté** : Facile, Normal, Invincible (munitions illimitées). Vague de départ réglable de 1 à 20.
 - **Mondes** : jungle amazonienne avec base militaire cachée, désert (plus grand), banquise (neige, lac gelé qui glisse, grotte et tunnels de glace, tremplins). Tous les mondes sont **sans bord** : on ressort de l'autre côté, la carte paraît infinie.
 - **Véhicules** : chars d'assaut, 4x4, motoneiges et hélicoptères à missiles. Les méchants peuvent les voler : 3 touches pour les faire descendre.
@@ -70,7 +70,7 @@ REPRISE.md              note pour reprendre le projet (autre compte, autre ordin
 
 Pour fabriquer la version « un seul fichier » (hors ligne, à envoyer ou publier) : `python3 outils/fichier_unique.py`.
 Pour vérifier que rien n'est cassé : `python3 outils/tester.py`.
-Mode 2 manettes : `python3 outils/tester_manettes.py` (manettes simulées). Vibrations : `python3 outils/tester_vibrations.py`. Détails dans `REPRISE.md`.
+Modes 2, 3 et 4 joueurs : `python3 outils/tester_manettes.py` (manettes simulées). Vibrations : `python3 outils/tester_vibrations.py`. Détails dans `REPRISE.md`.
 
 ## À savoir
 
