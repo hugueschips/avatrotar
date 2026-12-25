@@ -37,3 +37,8 @@ build:
 
 test:
 	$(PYTHON) outils/tester.py
+
+# comme run, sans aucune limite de temps
+.PHONY: run-force
+run-force:
+	@$(MAKE) --no-print-directory ouvrir FICHIER="index.html?force"
